@@ -735,3 +735,11 @@ table.res tr.group-row td { background: var(--bg-soft); }
 .mrow .md.up { color: #0a7a5a; background: color-mix(in srgb, #12a37a 14%, transparent); }
 .mrow .md.down { color: #b42318; background: color-mix(in srgb, #d64545 12%, transparent); }
 @media (max-width: 760px) { .metrics { grid-template-columns: 1fr; } }
+
+/* logo key under the frontier chart */
+.logo-key { gap: 8px 14px; margin-top: 10px; }
+.logo-key .lk img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 1px var(--line-2); }
+.logo-key .lk.ours img { box-shadow: 0 0 0 2px var(--series-ours); object-fit: contain; }
+.logo-key .lk.rival img { box-shadow: 0 0 0 2px var(--series-rival); }
+.logo-key .lk.closed img { object-fit: contain; padding: 2px; box-shadow: 0 0 0 1px var(--line-2); outline: 1px dashed var(--chart-axis); outline-offset: 1px; }
+.logo-key .lk:not(.ours):not(.rival) img[src$=".svg"] { object-fit: contain; padding: 2px; }

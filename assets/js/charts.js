@@ -23,7 +23,15 @@
   const fr = document.getElementById("chart-frontier");
   let frGrp = "pm";
   const QWEN = "assets/img/logos/qwen-color.svg";
-  const LOGO = { "GPT-5.4": "assets/img/logos/openai.svg", "Gemini-3.1-Pro": "assets/img/logos/gemini-color.svg", "Qwen3-VL": QWEN, "Qwen3.5-0.8B": QWEN, "Qwen3.5-2B": QWEN };
+  const L = "assets/img/logos/";
+  // brand logos, or the avatar of the GitHub organization that released the model (checked by hand; models released
+  // from personal accounts keep a plain dot)
+  const LOGO = {
+    "GPT-5.4": L + "openai.svg", "Gemini-3.1-Pro": L + "gemini-color.svg", "Qwen3-VL": QWEN, "Qwen3.5-0.8B": QWEN, "Qwen3.5-2B": QWEN,
+    "Mage-VL": L + "microsoft-color.svg", "MOSS-VL-Realtime": L + "gh-OpenMOSS.png", "JoyAI-VL": L + "gh-jd-opensource.png",
+    OneStreamer: L + "gh-MCG-NJU.png", StreamForest: L + "gh-MCG-NJU.png", "VideoLLM-online": L + "gh-showlab.png",
+    M4: L + "gh-OmniMMI.png", Streamo: L + "gh-maifoundations.png", InfiniteVL: L + "gh-hustvl.png",
+  };
   function drawFrontier() {
     fr.innerHTML = "";
     const Wd = 900, Ht = 440, m = { l: 58, r: 28, t: 24, b: 52 };
@@ -72,32 +80,43 @@
       ["Params", r.params], ["Perception & memory avg.", fx(r.v[5]) + "%"], ["Proactive avg.", fx(r.v[10]) + "%"],
       ["Latency", fx(r.lat, 2) + " s" + (r.group === "closed" ? " (API)" : "")]]);
     // others first, then the rival, then ours on top
-    const rank = (r) => (r.ours ? 3 : r.rival ? 2 : LOGO[r.name] ? 1 : 0);
+    const LABELED = ["GPT-5.4", "Gemini-3.1-Pro", "Qwen3-VL", "Qwen3.5-0.8B", "Qwen3.5-2B"];
+    const rank = (r) => (r.ours ? 4 : r.rival ? 3 : LABELED.includes(r.name) ? 2 : LOGO[r.name] ? 1 : 0);
     const order = rows.slice().sort((a, b) => rank(a) - rank(b));  // gray dots first, logos and ours on top
     order.forEach((r) => {
       const cx = X(r.lat), cy = Y(r.v[col]);
       const logo = r.ours ? "assets/img/logo-128.png" : LOGO[r.name];
       if (logo) {
-        // a logo on a white disc; ours ringed in its series color, closed-source ringed dashed (not timed on the MI210)
-        const rr = r.ours ? 15 : 12, sz = r.ours ? 24 : 15;
+        // a logo on a white disc: ours ringed in emerald, OneStreamer in ocean blue, closed source dashed (not timed on
+        // the MI210); organization avatars are clipped to the disc
+        const big = r.ours || r.rival, rr = r.ours ? 15 : r.rival ? 14 : 12;
         const disc = S("circle", { cx, cy, r: rr }, g);
         disc.style.fill = "#fff";
-        disc.style.stroke = r.ours ? C.ours : "var(--chart-axis)";
-        disc.style.strokeWidth = r.ours ? 2.5 : 1.5;
+        disc.style.stroke = r.ours ? C.ours : r.rival ? C.rival : "var(--chart-axis)";
+        disc.style.strokeWidth = big ? 2.5 : 1.25;
         if (r.group === "closed") disc.style.strokeDasharray = "3 2.5";
-        S("image", { href: logo, x: cx - sz / 2, y: cy - sz / 2, width: sz, height: sz, preserveAspectRatio: "xMidYMid meet" }, g);
+        if (/\.png$/.test(logo) && !r.ours) {
+          const id = "clip-" + r.name.replace(/[^a-z0-9]/gi, "");
+          const cp = S("clipPath", { id }, g);
+          S("circle", { cx, cy, r: rr - (big ? 2.5 : 1.5) }, cp);
+          const d = 2 * (rr - (big ? 2.5 : 1.5));
+          S("image", { href: logo, x: cx - d / 2, y: cy - d / 2, width: d, height: d, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" }, g);
+        } else {
+          const sz = r.ours ? 24 : 15;
+          S("image", { href: logo, x: cx - sz / 2, y: cy - sz / 2, width: sz, height: sz, preserveAspectRatio: "xMidYMid meet" }, g);
+        }
       } else {
-        const mark = S("circle", { cx, cy, r: r.rival ? 7.5 : 6, class: "pt" }, g);
-        mark.style.fill = r.rival ? C.rival : C.other;
+        const mark = S("circle", { cx, cy, r: 6, class: "pt" }, g);
+        mark.style.fill = C.other;
         mark.style.stroke = "var(--bg-elev)"; mark.style.strokeWidth = 2;
       }
       // hand-placed labels, per benchmark group, so none collide
       const LP = {
         pm: { "EfficientStream-0.8B": [0, 32, "middle"], "EfficientStream-2B": [18, 6, "start"], "EfficientStream-4B": [0, -22, "middle"],
-          OneStreamer: [0, 26, "middle"], "GPT-5.4": [-17, 4, "end"], "Gemini-3.1-Pro": [17, 4, "start"], "Qwen3-VL": [17, 4, "start"],
+          OneStreamer: [0, 30, "middle"], "GPT-5.4": [-17, 4, "end"], "Gemini-3.1-Pro": [17, 4, "start"], "Qwen3-VL": [17, 4, "start"],
           "Qwen3.5-0.8B": [0, 29, "middle"], "Qwen3.5-2B": [17, 4, "start"] },
         pro: { "EfficientStream-0.8B": [0, 32, "middle"], "EfficientStream-2B": [18, 6, "start"], "EfficientStream-4B": [0, -22, "middle"],
-          OneStreamer: [0, -16, "middle"], "GPT-5.4": [0, 29, "middle"], "Gemini-3.1-Pro": [17, 4, "start"], "Qwen3-VL": [-17, 4, "end"],
+          OneStreamer: [0, -21, "middle"], "GPT-5.4": [0, 29, "middle"], "Gemini-3.1-Pro": [17, 4, "start"], "Qwen3-VL": [-17, 4, "end"],
           "Qwen3.5-0.8B": [0, 29, "middle"], "Qwen3.5-2B": [17, 4, "start"] },
       };
       const lp = LP[frGrp][r.name];

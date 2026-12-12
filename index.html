@@ -337,13 +337,21 @@
           <div class="seg" role="group" aria-label="Benchmark group"><button data-grp="pm" aria-pressed="true">Perception &amp; memory</button><button data-grp="pro" aria-pressed="false">Proactive</button></div>
         </div>
       </div>
-      <p class="chart-sub">Average accuracy (%) against seconds from a question to the end of its answer. Open models are timed on one AMD MI210; GPT-5.4 and Gemini-3.1-Pro (dashed rings) are not. Up and to the left is better. Hover a point for its scores.</p>
+      <p class="chart-sub">Average accuracy (%) against seconds from a question to the end of its answer. Open models are timed on one AMD MI210; GPT-5.4 and Gemini-3.1-Pro (dashed rings) are not. Logos mark the lab or organization that released each model. Up and to the left is better. Hover a point for its scores.</p>
       <div class="chart" id="chart-frontier"></div>
-      <div class="chart-legend">
-        <span><img class="lg-logo" src="assets/img/logo-128.png" alt="">EfficientStream (0.8B, 2B, 4B)</span>
-        <span><i style="background:var(--series-rival)"></i>OneStreamer-4B</span>
-        <span><img class="lg-logo" src="assets/img/logos/openai.svg" alt=""><img class="lg-logo" src="assets/img/logos/gemini-color.svg" alt="">Closed source</span>
-        <span><img class="lg-logo" src="assets/img/logos/qwen-color.svg" alt="">Qwen base models</span>
+      <div class="chart-legend logo-key">
+        <span class="lk ours"><img src="assets/img/logo-128.png" alt="">EfficientStream (0.8B, 2B, 4B)</span>
+        <span class="lk rival"><img src="assets/img/logos/gh-MCG-NJU.png" alt="">OneStreamer, StreamForest</span>
+        <span class="lk closed"><img src="assets/img/logos/openai.svg" alt="">GPT-5.4</span>
+        <span class="lk closed"><img src="assets/img/logos/gemini-color.svg" alt="">Gemini-3.1-Pro</span>
+        <span class="lk "><img src="assets/img/logos/qwen-color.svg" alt="">Qwen3-VL, Qwen3.5</span>
+        <span class="lk "><img src="assets/img/logos/gh-OpenMOSS.png" alt="">MOSS-VL-Realtime</span>
+        <span class="lk "><img src="assets/img/logos/gh-jd-opensource.png" alt="">JoyAI-VL</span>
+        <span class="lk "><img src="assets/img/logos/microsoft-color.svg" alt="">Mage-VL</span>
+        <span class="lk "><img src="assets/img/logos/gh-showlab.png" alt="">VideoLLM-online</span>
+        <span class="lk "><img src="assets/img/logos/gh-maifoundations.png" alt="">Streamo</span>
+        <span class="lk "><img src="assets/img/logos/gh-hustvl.png" alt="">InfiniteVL</span>
+        <span class="lk "><img src="assets/img/logos/gh-OmniMMI.png" alt="">M4</span>
         <span><i style="background:var(--series-other)"></i>Other open models</span>
       </div>
     </div>
