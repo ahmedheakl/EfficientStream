@@ -709,13 +709,12 @@ table.res tr.group-row td { background: var(--bg-soft); }
 .lightbox { background: rgba(0, 0, 0, .72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .lightbox img { border-radius: 14px; }
 
-/* batteries: rings in the manner of the iOS Batteries widget */
+/* batteries: the animated battery icons, drawn like the iOS battery glyph */
 .batteries { gap: 16px; }
-.batt .ring { width: 92px; height: 92px; margin: 0 auto; display: block; }
-.batt .ring-bg { fill: none; stroke: var(--fill); stroke-width: 8; }
-.batt .ring-fg { fill: none; stroke-width: 8; stroke-linecap: round; }
-.batt .pct { margin-top: 8px; font-family: var(--font-head); font-size: 20px; font-weight: 500; }
-.batt-body, .batt-fill { display: none; }
+.batt-body { border: 2.5px solid #c7c7cc; border-radius: 14px; width: 62px; height: 108px; padding: 4px; background: #fff; }
+.batt-body::before { background: #c7c7cc; width: 20px; height: 5px; top: -8.5px; margin-left: -10px; border-radius: 3px 3px 0 0; }
+.batt-fill { left: 4px; right: 4px; bottom: 4px; border-radius: 9px; }
+.batt .pct { margin-top: 10px; font-family: var(--font-head); font-size: 20px; font-weight: 500; }
 
 /* glance strip and abstract keep their own type; quieter separators */
 .glance { border-top: .5px solid var(--line-2); }

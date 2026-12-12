@@ -345,24 +345,19 @@
     const pick = [R.phone.find((r) => r.ours), R.phone.find((r) => r.rival), R.phone.find((r) => r.name === "ReKV-0.5B")];
     const NAMES = ["EfficientStream-0.8B", "Same weights, OneStreamer protocol", "ReKV-0.5B"];
     const COLS = [C.ours, C.rival, C.other];
-    // rings in the manner of the iOS Batteries widget: the ring is the charge left
-    const R0 = 34, CIRC = 2 * Math.PI * R0;
-    bt.innerHTML = pick.map((r, i) => `<div class="batt">
-        <svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${R0}" class="ring-bg"/><circle cx="42" cy="42" r="${R0}" class="ring-fg" style="stroke:${COLS[i]}" stroke-dasharray="${CIRC}" stroke-dashoffset="0" transform="rotate(-90 42 42)"/></svg>
-        <div class="pct">100%</div><div class="nm">${NAMES[i]}</div></div>`).join("");
-    const rings = [...bt.querySelectorAll(".ring-fg")], pcts = [...bt.querySelectorAll(".pct")], clock = document.getElementById("batt-time");
+    bt.innerHTML = pick.map((r, i) => `<div class="batt"><div class="batt-body"><div class="batt-fill" style="--c:${COLS[i]}"></div></div><div class="pct">100%</div><div class="nm">${NAMES[i]}</div></div>`).join("");
+    const fills = [...bt.querySelectorAll(".batt-fill")], pcts = [...bt.querySelectorAll(".pct")], clock = document.getElementById("batt-time");
     let running = false;
     function run() {
       if (running) return;
       running = true;
+      fills.forEach((f) => { f.style.transition = "none"; f.style.height = "calc(100% - 8px)"; });
+      void bt.offsetHeight;
       const dur = ES.reduceMotion ? 0 : 4000, t0 = performance.now();
+      fills.forEach((f, i) => { f.style.transition = `height ${dur}ms linear`; f.style.height = `calc(${100 - pick[i].battery}% - 8px)`; });
       (function tick(n) {
         const p = dur ? Math.min(1, (n - t0) / dur) : 1;
-        pick.forEach((r, i) => {
-          const left = 100 - r.battery * p;
-          rings[i].setAttribute("stroke-dashoffset", (CIRC * (1 - left / 100)).toFixed(2));
-          pcts[i].textContent = left.toFixed(p < 1 ? 0 : 1) + "%";
-        });
+        pcts.forEach((el, i) => (el.textContent = (100 - pick[i].battery * p).toFixed(p < 1 ? 0 : 1) + "%"));
         clock.textContent = `${Math.round(60 * p)} of 60 min`;
         if (p < 1) requestAnimationFrame(tick); else running = false;
       })(t0);
