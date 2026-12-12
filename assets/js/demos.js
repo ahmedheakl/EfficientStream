@@ -109,7 +109,7 @@
     const d = demo();
     t = Math.max(0, Math.min(t, d.duration - 0.15));
     const go = () => {
-      v.currentTime = d.start + t + 0.02;
+      v.currentTime = d.start + t + 0.1;
       if (play) v.play().catch(() => {});
     };
     if (v.readyState < 1) v.addEventListener("loadedmetadata", go, { once: true });
@@ -150,7 +150,7 @@
       return;
     }
     if (t > -0.5 && t < d.duration + 0.5) update(t);
-    else if (!v.paused && !v.seeking && v.readyState >= 1) v.currentTime = d.start + 0.02;  // a seek that did not stick
+    else if (!v.paused && !v.seeking && v.readyState >= 1) v.currentTime = d.start + 0.1;  // a seek that did not stick
   }
   function loop() { tick(); if (!v.paused) raf = requestAnimationFrame(loop); }
 

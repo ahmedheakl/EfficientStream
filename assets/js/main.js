@@ -160,7 +160,7 @@
     const b = ES.h("button", { type: "button" }, `<span>${ES.fmt(c.at)}</span>${ES.esc(c.title)}`);
     if (!c.scene) b.style.fontWeight = "600";
     b.addEventListener("click", () => {
-      const go = () => { fv.currentTime = c.at + 0.05; fv.play().catch(() => {}); };
+      const go = () => { fv.currentTime = c.at + 0.1; fv.play().catch(() => {}); };
       if (fv.readyState < 1) { fv.preload = "auto"; fv.load(); fv.addEventListener("loadedmetadata", go, { once: true }); }
       else go();
     });
