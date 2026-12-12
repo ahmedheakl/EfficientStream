@@ -287,7 +287,7 @@
       const wt = S("text", { x: W * 12, y: 46, "text-anchor": "middle", class: "lane-sub" }, win); wt.textContent = "window, from cached features";
       win.style.opacity = 0; win.style.transform = `translate(${x}px, ${y + 4}px)`; x += W * 24 + 6;
       parts.push(win);
-      parts.push(block(34, "#e64d8f", "Q"));
+      parts.push(block(34, "#b5506a", "Q"));
       parts.forEach((g, k) => setTimeout(() => {
         g.style.opacity = 1;
         if (g.dataset.to) g.style.transform = g.dataset.to;

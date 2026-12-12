@@ -11,18 +11,14 @@
 <meta property="og:image" content="https://ahmedheakl.github.io/EfficientStream/assets/img/og.jpg">
 <meta property="og:url" content="https://ahmedheakl.github.io/EfficientStream/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#fbf9f3">
+<meta name="color-scheme" content="light">
 <link rel="icon" type="image/png" href="assets/img/logo-128.png">
 <link rel="apple-touch-icon" href="assets/img/logo-128.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
-<script>
-  // apply the saved theme before first paint
-  try { const t = localStorage.getItem("es-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
-</script>
 </head>
 <body>
 
@@ -71,7 +67,6 @@
       <a href="#video">Video</a>
       <a href="#bibtex">BibTeX</a>
     </div>
-    <button class="icon-btn" id="theme-toggle" aria-label="Switch between light and dark theme"><svg><use href="#i-moon"/></svg></button>
   </div>
 </nav>
 
@@ -90,8 +85,7 @@
     </div>
     <p class="affil"><sup>*</sup>Equal contribution</p>
     <a class="inst" href="https://mbzuai.ac.ae/" aria-label="Mohamed bin Zayed University of Artificial Intelligence">
-      <img class="only-light" src="assets/img/mbzuai_logo.svg" alt="MBZUAI, Mohamed bin Zayed University of Artificial Intelligence" height="44">
-      <img class="only-dark" src="assets/img/mbzuai_logo_dark.svg" alt="MBZUAI, Mohamed bin Zayed University of Artificial Intelligence" height="44">
+      <img src="assets/img/mbzuai_logo.svg" alt="MBZUAI, Mohamed bin Zayed University of Artificial Intelligence" height="44">
     </a>
     <div class="cta">
       <a class="btn primary" href="https://arxiv.org/abs/2612.17232"><svg><use href="#i-paper"/></svg>Paper</a>
@@ -114,12 +108,52 @@
       </div>
     </div>
 
-    <div class="stats">
-      <div class="stat accent reveal"><div class="num" data-count="0.12" data-dec="2"><span>0.12</span><small>s</small></div><div class="lbl">time to first token on an iPhone 17 Pro</div></div>
-      <div class="stat reveal"><div class="num" data-count="8" data-dec="0"><span>8</span><small>%</small></div><div class="lbl">of the battery for one hour of live video</div></div>
-      <div class="stat reveal"><div class="num" data-count="2.6" data-dec="1"><span>2.6</span><small>×</small></div><div class="lbl">faster than rebuilding the context, at comparable accuracy</div></div>
-      <div class="stat reveal"><div class="num" data-count="5.5" data-dec="1"><span>5.5</span><small>×</small></div><div class="lbl">faster answers than OneStreamer-4B, and 2.9% more accurate</div></div>
-      <div class="stat reveal"><div class="num" data-count="7.8" data-dec="1" data-prefix="+"><span>+7.8</span><small>%</small></div><div class="lbl">OVO-Timing F1 from timing correction</div></div>
+    <div class="glance" id="glance" aria-label="Key results at a glance">
+      <div class="g-item reveal">
+        <div class="g-kick">On an iPhone 17 Pro</div>
+        <p class="g-claim">First token in <b>0.12 s</b>, the whole answer in 0.33 s.</p>
+        <div class="g-bars" data-unit=" s" data-lower="1">
+          <div class="g-row ours" data-v="0.33"><span>EfficientStream</span></div>
+          <div class="g-row" data-v="6.54"><span>OneStreamer protocol</span></div>
+        </div>
+        <div class="g-src">Seconds to answer, same weights · Table 5</div>
+      </div>
+      <div class="g-item reveal">
+        <div class="g-kick">One hour of live video</div>
+        <p class="g-claim">Streams the whole hour on <b>8%</b> of the battery.</p>
+        <div class="g-bars" data-unit="%" data-lower="1">
+          <div class="g-row ours" data-v="7.9"><span>EfficientStream</span></div>
+          <div class="g-row" data-v="13.8"><span>OneStreamer protocol</span></div>
+        </div>
+        <div class="g-src">Battery per hour, same weights · Table 5</div>
+      </div>
+      <div class="g-item reveal">
+        <div class="g-kick">Streaming cache</div>
+        <p class="g-claim"><b>2.6×</b> faster than rebuilding the context, at comparable accuracy.</p>
+        <div class="g-bars" data-unit="×">
+          <div class="g-row ours" data-v="4.80"><span>Cached</span></div>
+          <div class="g-row" data-v="1.85"><span>Rebuilt</span></div>
+        </div>
+        <div class="g-src">Times faster than real time, 0.8B on an MI210 · Table 3</div>
+      </div>
+      <div class="g-item reveal">
+        <div class="g-kick">Answer speed</div>
+        <p class="g-claim"><b>5.5×</b> faster answers than OneStreamer-4B, and 2.9% more accurate.</p>
+        <div class="g-bars" data-unit=" s" data-lower="1">
+          <div class="g-row ours" data-v="1.64"><span>EfficientStream-4B</span></div>
+          <div class="g-row" data-v="9.02"><span>OneStreamer-4B</span></div>
+        </div>
+        <div class="g-src">Seconds to answer on an MI210 · Table 2</div>
+      </div>
+      <div class="g-item reveal">
+        <div class="g-kick">Timing correction</div>
+        <p class="g-claim">OVO-Timing F1 rises by <b>7.8%</b>, with fewer early and repeated alerts.</p>
+        <div class="g-bars" data-unit="" data-max="50">
+          <div class="g-row ours" data-v="47.6"><span>Corrected</span></div>
+          <div class="g-row" data-v="39.8"><span>SFT model</span></div>
+        </div>
+        <div class="g-src">OVO-Timing F1 (%), 4B · Table 6</div>
+      </div>
     </div>
   </div>
 </header>

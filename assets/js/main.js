@@ -1,7 +1,10 @@
 // Shared helpers and page-level behavior.
 (function () {
   const ES = (window.ES = {});
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ?still renders every section at rest (for screenshots)
+  const still = /[?&]still\b/.test(location.search);
+  if (still) document.documentElement.classList.add("still");
+  const reduce = still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   ES.reduceMotion = reduce;
 
   ES.svg = function (tag, attrs, parent) {
@@ -54,24 +57,6 @@
   };
   window.addEventListener("scroll", () => ES.tip.hide(), { passive: true });
 
-  // theme
-  const tbtn = document.getElementById("theme-toggle");
-  function isDark() {
-    const t = document.documentElement.getAttribute("data-theme");
-    if (t) return t === "dark";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  }
-  function paintToggle() { tbtn.innerHTML = ES.icon(isDark() ? "i-sun" : "i-moon"); }
-  tbtn.addEventListener("click", () => {
-    const next = isDark() ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("es-theme", next); } catch (e) {}
-    paintToggle();
-    document.dispatchEvent(new CustomEvent("es-theme"));
-  });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { paintToggle(); document.dispatchEvent(new CustomEvent("es-theme")); });
-  paintToggle();
-
   // nav: border on scroll, active section
   const nav = document.getElementById("nav");
   const links = [...document.querySelectorAll(".nav-links a")];
@@ -91,23 +76,24 @@
   }, { rootMargin: "0px 0px -8% 0px" });
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-  // count-up stats
-  const cio = new IntersectionObserver((ents) => {
-    ents.forEach((e) => {
-      if (!e.isIntersecting) return;
-      cio.unobserve(e.target);
-      const el = e.target, span = el.querySelector("span");
-      const target = parseFloat(el.dataset.count), dec = +el.dataset.dec || 0, pre = el.dataset.prefix || "";
-      if (reduce) return;
-      const t0 = performance.now(), dur = 1300;
-      (function step(now) {
-        const p = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - p, 3);
-        span.textContent = pre + (target * k).toFixed(dec);
-        if (p < 1) requestAnimationFrame(step);
-      })(t0);
+  // at-a-glance bars: each pair shares a scale, and grows into place on view
+  document.querySelectorAll(".g-bars").forEach((g) => {
+    const rows = [...g.querySelectorAll(".g-row")];
+    const vals = rows.map((r) => parseFloat(r.dataset.v));
+    const max = parseFloat(g.dataset.max) || Math.max(...vals);
+    const unit = g.dataset.unit || "";
+    rows.forEach((r, i) => {
+      const name = r.querySelector("span").textContent;
+      r.innerHTML = `<div class="lab"><span>${ES.esc(name)}</span><b>${r.dataset.v}${unit}</b></div><div class="g-track"><div class="g-fill"></div></div>`;
+      r.querySelector(".g-fill").dataset.w = (100 * vals[i] / max).toFixed(1);
     });
-  }, { threshold: 0.6 });
-  document.querySelectorAll(".stat .num").forEach((el) => cio.observe(el));
+  });
+  const gio = new IntersectionObserver((ents) => ents.forEach((e) => {
+    if (!e.isIntersecting) return;
+    gio.unobserve(e.target);
+    e.target.querySelectorAll(".g-fill").forEach((f, i) => setTimeout(() => (f.style.width = f.dataset.w + "%"), reduce ? 0 : 120 * i));
+  }), { threshold: 0.4 });
+  document.querySelectorAll(".g-item").forEach((el) => gio.observe(el));
 
   // hero loop: no autoplay with reduced motion
   const hv = document.getElementById("hero-video"), hp = document.getElementById("hero-play");
