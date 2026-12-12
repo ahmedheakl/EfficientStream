@@ -50,7 +50,7 @@
     // sink
     for (let i = 0; i < 2; i++) {
       const r = S("rect", { x: 172 + i * 38, y: TY, width: 32, height: TH, rx: 7 }, laneCache);
-      r.style.fill = "#e0a63b";
+      r.style.fill = "#0a3d62";
       const tx = S("text", { x: 172 + i * 38 + 16, y: TY + 33, "text-anchor": "middle", class: "lane-label" }, laneCache);
       tx.style.fill = "#fff"; tx.textContent = "P";
     }
@@ -239,7 +239,7 @@
     const bg = svg.querySelector("#sim-bars");
     disk.forEach((t) => {
       const b = S("rect", { x: 0, y: -44, width: 10, height: 44, rx: 3, class: "score-bar" }, bg);
-      b.style.fill = "var(--brand)";
+      b.style.fill = "#5aa6d6";
       b.style.opacity = 0.85;
       b.style.transition = "transform .7s cubic-bezier(.2,.8,.2,1)";
       b.dataset.k = 0;
@@ -268,7 +268,7 @@
         x += w + 6;
         return g;
       };
-      const parts = [block(30, "#e0a63b", "P"), block(96, "var(--tok-summary)", "captions")];
+      const parts = [block(30, "#0a3d62", "P"), block(96, "var(--tok-summary)", "captions")];
       picked.forEach((t) => {
         const i = disk.indexOf(t);
         const g = S("g", { class: "chunk" }, ansLayer);
@@ -287,7 +287,7 @@
       const wt = S("text", { x: W * 12, y: 46, "text-anchor": "middle", class: "lane-sub" }, win); wt.textContent = "window, from cached features";
       win.style.opacity = 0; win.style.transform = `translate(${x}px, ${y + 4}px)`; x += W * 24 + 6;
       parts.push(win);
-      parts.push(block(34, "#b5506a", "Q"));
+      parts.push(block(34, "#1f5f9e", "Q"));
       parts.forEach((g, k) => setTimeout(() => {
         g.style.opacity = 1;
         if (g.dataset.to) g.style.transform = g.dataset.to;
