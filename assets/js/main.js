@@ -31,6 +31,21 @@
   ES.icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
   ES.css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
+  // iOS segmented controls: one white thumb slides under the selected segment. CSS transitions start from the
+  // thumb's current place, so a quick second tap redirects it mid-flight.
+  ES.syncSeg = function (seg) {
+    const on = seg.querySelector('button[aria-pressed="true"]');
+    if (!on || !on.offsetWidth) return;
+    seg.style.setProperty("--thumb-x", on.offsetLeft + "px");
+    seg.style.setProperty("--thumb-w", on.offsetWidth + "px");
+  };
+  const syncAll = () => document.querySelectorAll(".seg").forEach(ES.syncSeg);
+  new MutationObserver((ms) => ms.forEach((m) => { const seg = m.target.closest && m.target.closest(".seg"); if (seg) ES.syncSeg(seg); }))
+    .observe(document.body, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true, childList: true });
+  window.addEventListener("resize", syncAll);
+  if (document.fonts) document.fonts.ready.then(syncAll);
+  window.addEventListener("load", syncAll);
+
   // pressed-state segmented controls
   ES.seg = function (root, attr, onChange) {
     const btns = [...root.querySelectorAll("button")];

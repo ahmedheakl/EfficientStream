@@ -184,13 +184,7 @@
     bMute.innerHTML = ES.icon(v.muted ? "i-mute" : "i-speaker");
     bMute.setAttribute("aria-label", v.muted ? "Unmute" : "Mute");
   });
-  bAuto.addEventListener("click", () => {
-    autoNext = !autoNext;
-    bAuto.setAttribute("aria-pressed", String(autoNext));
-    bAuto.style.color = autoNext ? "var(--brand)" : "";
-    bAuto.title = autoNext ? "Autoplay next: on" : "Autoplay next: off";
-  });
-  bAuto.style.color = "var(--brand)";
+  bAuto.addEventListener("change", () => (autoNext = bAuto.checked));
   bFull.addEventListener("click", () => {
     if (document.fullscreenElement) return document.exitFullscreen();
     if (stage.requestFullscreen) stage.requestFullscreen();

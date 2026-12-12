@@ -81,7 +81,8 @@
     { k: "early", label: "Early answers (% of questions)", better: "low", dec: 1 },
     { k: "missed", label: "Missed alerts (% of clips)", better: "low", dec: 1 },
   ];
-  metrics.innerHTML = M.map((m) => `<div class="metric"><div class="mv" data-k="${m.k}">–</div><div class="ml">${m.label}</div><div class="md" data-d="${m.k}"></div></div>`).join("");
+  // an inset grouped list: label, value, change from the SFT model
+  metrics.innerHTML = M.map((m) => `<div class="mrow"><span class="ml">${m.label}<small>${m.better === "high" ? "higher is better" : "lower is better"}</small></span><span class="md" data-d="${m.k}"></span><span class="mv" data-k="${m.k}">–</span></div>`).join("");
   let shown = ST[0];
   function animate(el, from, to, dec) {
     if (ES.reduceMotion) { el.textContent = to.toFixed(dec); return; }
