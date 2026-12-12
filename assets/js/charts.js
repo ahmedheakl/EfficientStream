@@ -21,13 +21,15 @@
 
   // =============== frontier: accuracy vs latency (Table 2) ===============
   const fr = document.getElementById("chart-frontier");
-  let frGrp = "pm", frClosed = false;
+  let frGrp = "pm";
+  const QWEN = "assets/img/logos/qwen-color.svg";
+  const LOGO = { "GPT-5.4": "assets/img/logos/openai.svg", "Gemini-3.1-Pro": "assets/img/logos/gemini-color.svg", "Qwen3-VL": QWEN, "Qwen3.5-0.8B": QWEN, "Qwen3.5-2B": QWEN };
   function drawFrontier() {
     fr.innerHTML = "";
     const Wd = 900, Ht = 440, m = { l: 58, r: 28, t: 24, b: 52 };
     const svg = S("svg", { viewBox: `0 0 ${Wd} ${Ht}`, role: "img", "aria-label": "Scatter plot of average accuracy against seconds to answer" }, fr);
     const col = frGrp === "pm" ? 5 : 10;
-    const rows = R.sota.filter((r) => frClosed || r.group !== "closed");
+    const rows = R.sota;  // closed-source models are always shown
     const ys = rows.map((r) => r.v[col]);
     const y0 = Math.floor((Math.min(...ys) - 2) / 5) * 5, y1 = Math.ceil((Math.max(...ys) + 2) / 5) * 5;
     const lx0 = Math.log(0.7), lx1 = Math.log(14);
@@ -70,32 +72,48 @@
       ["Params", r.params], ["Perception & memory avg.", fx(r.v[5]) + "%"], ["Proactive avg.", fx(r.v[10]) + "%"],
       ["Latency", fx(r.lat, 2) + " s" + (r.group === "closed" ? " (API)" : "")]]);
     // others first, then the rival, then ours on top
-    const order = rows.slice().sort((a, b) => (a.ours ? 2 : a.rival ? 1 : 0) - (b.ours ? 2 : b.rival ? 1 : 0));
+    const rank = (r) => (r.ours ? 3 : r.rival ? 2 : LOGO[r.name] ? 1 : 0);
+    const order = rows.slice().sort((a, b) => rank(a) - rank(b));  // gray dots first, logos and ours on top
     order.forEach((r) => {
       const cx = X(r.lat), cy = Y(r.v[col]);
-      let mark;
-      if (r.group === "closed") {
-        mark = S("rect", { x: cx - 6, y: cy - 6, width: 12, height: 12, transform: `rotate(45 ${cx} ${cy})` }, g);
-        mark.style.fill = "var(--bg-elev)"; mark.style.stroke = C.other; mark.style.strokeWidth = 2;
+      const logo = r.ours ? "assets/img/logo-128.png" : LOGO[r.name];
+      if (logo) {
+        // a logo on a white disc; ours ringed in its series color, closed-source ringed dashed (not timed on the MI210)
+        const rr = r.ours ? 15 : 12, sz = r.ours ? 24 : 15;
+        const disc = S("circle", { cx, cy, r: rr }, g);
+        disc.style.fill = "#fff";
+        disc.style.stroke = r.ours ? C.ours : "var(--chart-axis)";
+        disc.style.strokeWidth = r.ours ? 2.5 : 1.5;
+        if (r.group === "closed") disc.style.strokeDasharray = "3 2.5";
+        S("image", { href: logo, x: cx - sz / 2, y: cy - sz / 2, width: sz, height: sz, preserveAspectRatio: "xMidYMid meet" }, g);
       } else {
-        mark = S("circle", { cx, cy, r: r.ours ? 8 : r.rival ? 7.5 : 6, class: "pt" }, g);
-        mark.style.fill = r.ours ? C.ours : r.rival ? C.rival : C.other;
+        const mark = S("circle", { cx, cy, r: r.rival ? 7.5 : 6, class: "pt" }, g);
+        mark.style.fill = r.rival ? C.rival : C.other;
         mark.style.stroke = "var(--bg-elev)"; mark.style.strokeWidth = 2;
       }
-      if (r.ours || r.rival) {
-        const lab = r.ours ? r.name.replace("EfficientStream-", "Ours-") : r.name + "-4B";
-        const dy = r.ours && r.name.endsWith("2B") ? 20 : -14;
-        const t = text(g, cx + (r.ours && r.name.endsWith("0.8B") ? -12 : 12), cy + dy, lab, { class: r.ours ? "lbl-ours" : "lbl-rival", "text-anchor": r.ours && r.name.endsWith("0.8B") ? "end" : "start" });
-        t.style.fontSize = "13px";
+      // hand-placed labels, per benchmark group, so none collide
+      const LP = {
+        pm: { "EfficientStream-0.8B": [0, 32, "middle"], "EfficientStream-2B": [18, 6, "start"], "EfficientStream-4B": [0, -22, "middle"],
+          OneStreamer: [0, 26, "middle"], "GPT-5.4": [-17, 4, "end"], "Gemini-3.1-Pro": [17, 4, "start"], "Qwen3-VL": [17, 4, "start"],
+          "Qwen3.5-0.8B": [0, 29, "middle"], "Qwen3.5-2B": [17, 4, "start"] },
+        pro: { "EfficientStream-0.8B": [0, 32, "middle"], "EfficientStream-2B": [18, 6, "start"], "EfficientStream-4B": [0, -22, "middle"],
+          OneStreamer: [0, -16, "middle"], "GPT-5.4": [0, 29, "middle"], "Gemini-3.1-Pro": [17, 4, "start"], "Qwen3-VL": [-17, 4, "end"],
+          "Qwen3.5-0.8B": [0, 29, "middle"], "Qwen3.5-2B": [17, 4, "start"] },
+      };
+      const lp = LP[frGrp][r.name];
+      if (lp) {
+        const lab = r.ours ? r.name.replace("EfficientStream-", "Ours-") : r.rival ? r.name + "-4B" : r.name;
+        const t = text(g, cx + lp[0], cy + lp[1], lab, { "text-anchor": lp[2], class: r.ours ? "lbl-ours" : r.rival ? "lbl-rival" : "lbl-strong" });
+        t.style.fontSize = r.ours || r.rival ? "13px" : "11.5px";
       }
-      const hit = S("circle", { cx, cy, r: 13, class: "hit", "aria-label": r.name }, g);
+      const hit = S("circle", { cx, cy, r: logo ? 16 : 13, class: "hit", "aria-label": r.name }, g);
       hover(hit, tipFor(r));
     });
-    document.getElementById("lg-closed").hidden = !frClosed;
   }
   if (fr) {
-    ES.seg(document.querySelector('[aria-label="Benchmark group"]'), "data-grp", (v) => { frGrp = v; drawFrontier(); });
-    ES.seg(document.querySelector('[aria-label="Closed-source models"]'), "data-closed", (v) => { frClosed = v === "1"; drawFrontier(); });
+    const segG = document.querySelector('[aria-label="Benchmark group"]');
+    ES.seg(segG, "data-grp", (v) => { frGrp = v; drawFrontier(); });
+    if (/[?&]proactive\b/.test(location.search)) segG.querySelector('[data-grp="pro"]').click();  // link straight to the proactive view
     drawFrontier();
   }
 

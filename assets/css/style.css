@@ -539,3 +539,12 @@ footer a { color: var(--ink-2); }
 
 .still .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 .still .g-fill { transition: none !important; }
+
+/* abstract and tagline, in the manner of classic project pages */
+.tagline { margin: 18px auto 0; max-width: 760px; font-size: 18px; line-height: 1.5; color: var(--ink-2); text-align: center; }
+.tagline b { color: var(--ink); }
+.abstract-wrap { max-width: 860px; }
+.plain-title { text-align: center; font-size: clamp(28px, 3.2vw, 36px); letter-spacing: -.02em; margin-bottom: 22px; }
+.abstract-text p { font-size: 17.5px; line-height: 1.75; color: var(--ink-2); text-align: justify; hyphens: auto; -webkit-hyphens: auto; margin-bottom: 18px; }
+.abstract-text b { color: var(--ink); font-weight: 600; }
+.chart-legend .lg-logo { width: 16px; height: 16px; border-radius: 4px; }

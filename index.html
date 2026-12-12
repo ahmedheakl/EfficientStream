@@ -72,7 +72,6 @@
 
 <header class="hero" id="top">
   <div class="wrap">
-    <span class="eyebrow-pill"><b>arXiv 2026</b> Live video understanding, on the device</span>
     <h1><img class="hero-logo" src="assets/img/logo-128.png" alt="" width="84" height="84">EfficientStream</h1>
     <p class="subtitle">Towards Real-Time Streaming Video Understanding on Mobile Devices</p>
     <div class="authors">
@@ -106,6 +105,7 @@
         <span class="hero-badge"><span class="live-dot"></span>EfficientStream-0.8B, running on the phone</span>
         <button class="hero-play" id="hero-play" aria-label="Pause the background video"><svg><use href="#i-pause"/></svg></button>
       </div>
+      <p class="tagline"><b>EfficientStream</b> streams, perceives and responds proactively in real time on a phone.</p>
     </div>
 
     <div class="glance" id="glance" aria-label="Key results at a glance">
@@ -159,32 +159,12 @@
 </header>
 
 <section class="section tight" id="overview">
-  <div class="wrap tldr">
-    <div class="reveal">
-      <div class="eyebrow">Abstract</div>
-      <h2>Three needs, one fix: stop doing redundant work.</h2>
-      <div class="abstract">
-        <p>A video assistant on a phone or smart glasses must keep pace with the camera, retrieve events from long ago, and speak only when it should. Current streaming video LLMs miss at least one of these needs. Rebuilding the context at every step is slower than real time, keeping only recent frames forgets the past, and most models answer before the awaited event and keep answering after it.</p>
-        <details class="more">
-          <summary>Read the full abstract</summary>
-          <p style="margin-top:14px">The fix for all three is to avoid redundant work, which a video assistant pays for at every chunk. We present EfficientStream, a streaming video LLM that does not rebuild its context at every step, stores each chunk once, and is trained to answer once per event. It caches the context and, in hybrid models, evicts old chunks only from the attention layers. Evicted keys and values go to disk, and a question about the past places them back without re-encoding any frame. We trace early and redundant answers to training streams that end at the answer and do not show the model its mistakes. Timing correction extends these streams past the answer and trains on the model's rollouts, relabeling only its wrong answers, which raises OVO-Timing F1 by 7.8%.</p>
-          <p>By avoiding redundant work, EfficientStream sets a new accuracy-latency frontier among streaming video LLMs. On a GPU, caching makes EfficientStream-0.8B 2.6× faster than rebuilding its context, at comparable accuracy. On an iPhone 17 Pro, EfficientStream-0.8B streams live video for an hour on 8% of the battery, with a time to first token of 0.12 s.</p>
-        </details>
-      </div>
-    </div>
-    <div class="needs">
-      <div class="card need reveal">
-        <div class="ico"><svg><use href="#i-zap"/></svg></div>
-        <div><h3>Keep pace with the camera</h3><p>A streaming cache: each step encodes only the new chunk. Hybrid models evict old chunks from their attention layers only, and positions stay contiguous by rotating the cached keys.</p><span class="kpi">2.6× faster than rebuilding</span></div>
-      </div>
-      <div class="card need reveal">
-        <div class="ico"><svg><use href="#i-db"/></svg></div>
-        <div><h3>Remember what left the window</h3><p>A caption memory for the gist, and a KV memory on disk for the detail. One image embedding per chunk finds the right blocks, which go back into the cache without re-encoding a frame.</p><span class="kpi">8× lower TTFT than key scoring</span></div>
-      </div>
-      <div class="card need reveal">
-        <div class="ico"><svg><use href="#i-bell"/></svg></div>
-        <div><h3>Speak once, at the right time</h3><p>Timing correction: training streams that continue past the answer, then rounds on the model's own rollouts that relabel only its wrong answers.</p><span class="kpi">+7.8% OVO-Timing F1</span></div>
-      </div>
+  <div class="wrap abstract-wrap reveal">
+    <h2 class="plain-title">Abstract</h2>
+    <div class="abstract-text">
+      <p>A video assistant on a phone or smart glasses must keep pace with the camera, retrieve events from long ago, and speak only when it should. Current streaming video LLMs miss at least one of these needs. Rebuilding the context at every step is slower than real time, keeping only recent frames forgets the past, and most models answer before the awaited event and keep answering after it. The fix for all three is to avoid redundant work, which a video assistant pays for at every chunk.</p>
+      <p>We present <b>EfficientStream</b>, a streaming video LLM that does not rebuild its context at every step, stores each chunk once, and is trained to answer once per event. It <b>caches the context</b> and, in hybrid models, evicts old chunks only from the attention layers. <b>Evicted keys and values go to disk</b>, and a question about the past places them back without re-encoding any frame. We trace early and redundant answers to training streams that end at the answer and do not show the model its mistakes. <b>Timing correction</b> extends these streams past the answer and trains on the model's rollouts, relabeling only its wrong answers, which raises OVO-Timing F1 by 7.8%.</p>
+      <p>By avoiding redundant work, EfficientStream sets a <b>new accuracy–latency frontier</b> among streaming video LLMs. On a GPU, caching makes EfficientStream-0.8B <b>2.6× faster</b> than rebuilding its context, at comparable accuracy. On an iPhone 17 Pro, EfficientStream-0.8B <b>streams live video for an hour on 8% of the battery</b>, with a time to first token of <b>0.12 s</b>.</p>
     </div>
   </div>
 </section>
@@ -355,16 +335,16 @@
         <h3>Accuracy against time to answer</h3>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <div class="seg" role="group" aria-label="Benchmark group"><button data-grp="pm" aria-pressed="true">Perception &amp; memory</button><button data-grp="pro" aria-pressed="false">Proactive</button></div>
-          <div class="seg" role="group" aria-label="Closed-source models"><button data-closed="0" aria-pressed="true">Open models</button><button data-closed="1" aria-pressed="false">+ Closed source</button></div>
         </div>
       </div>
-      <p class="chart-sub">Average accuracy (%) against seconds from a question to the end of its answer, on one AMD MI210 for open models. Up and to the left is better. Hover a point for its scores.</p>
+      <p class="chart-sub">Average accuracy (%) against seconds from a question to the end of its answer. Open models are timed on one AMD MI210; GPT-5.4 and Gemini-3.1-Pro (dashed rings) are not. Up and to the left is better. Hover a point for its scores.</p>
       <div class="chart" id="chart-frontier"></div>
       <div class="chart-legend">
-        <span><i style="background:var(--series-ours)"></i>EfficientStream (0.8B, 2B, 4B)</span>
+        <span><img class="lg-logo" src="assets/img/logo-128.png" alt="">EfficientStream (0.8B, 2B, 4B)</span>
         <span><i style="background:var(--series-rival)"></i>OneStreamer-4B</span>
+        <span><img class="lg-logo" src="assets/img/logos/openai.svg" alt=""><img class="lg-logo" src="assets/img/logos/gemini-color.svg" alt="">Closed source</span>
+        <span><img class="lg-logo" src="assets/img/logos/qwen-color.svg" alt="">Qwen base models</span>
         <span><i style="background:var(--series-other)"></i>Other open models</span>
-        <span id="lg-closed" hidden><i class="hollow"></i>Closed source (API time)</span>
       </div>
     </div>
 
