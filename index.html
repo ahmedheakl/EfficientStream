@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EfficientStream: Real-Time Streaming Video Understanding on Mobile Devices</title>
+<meta name="description" content="EfficientStream is a streaming video LLM that keeps pace with the camera, retrieves events from long ago, and speaks only when it should. On an iPhone 17 Pro it streams live video for an hour on 8% of the battery, with a time to first token of 0.12 s.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EfficientStream: Towards Real-Time Streaming Video Understanding on Mobile Devices">
+<meta property="og:description" content="A streaming video LLM that runs live on a phone: it caches its context, keeps the past on disk, and is trained to answer once per event.">
+<meta property="og:image" content="https://ahmedheakl.github.io/EfficientStream/assets/img/og.jpg">
+<meta property="og:url" content="https://ahmedheakl.github.io/EfficientStream/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="assets/img/logo-128.png">
+<link rel="apple-touch-icon" href="assets/img/logo-128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  // apply the saved theme before first paint
+  try { const t = localStorage.getItem("es-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-paper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2a1 1 0 0 0 0-1.8L8.6 3.9C7.9 3.5 7 4 7 4.8z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3v1a3 3 0 0 1-3 3M19 7h-3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3v1a3 3 0 0 1-3 3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5l-8.4 8.4a2.1 2.1 0 0 1-3-3z"/><path d="M14.7 6.3 17 4l3 3-2.3 2.3"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+  </defs>
+</svg>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="EfficientStream, back to top">
+      <img class="brand-mark" src="assets/img/logo-128.png" alt="" width="28" height="28">
+      EfficientStream
+    </a>
+    <div class="nav-links">
+      <a href="#demos">Demos</a>
+      <a href="#method">Method</a>
+      <a href="#timing">Timing</a>
+      <a href="#results">Results</a>
+      <a href="#phone">On the phone</a>
+      <a href="#examples">Examples</a>
+      <a href="#video">Video</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+    <button class="icon-btn" id="theme-toggle" aria-label="Switch between light and dark theme"><svg><use href="#i-moon"/></svg></button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow-pill"><b>arXiv 2026</b> Live video understanding, on the device</span>
+    <h1><img class="hero-logo" src="assets/img/logo-128.png" alt="" width="84" height="84">EfficientStream</h1>
+    <p class="subtitle">Towards Real-Time Streaming Video Understanding on Mobile Devices</p>
+    <div class="authors">
+      <span><a href="https://ahmedheakl.github.io/">Ahmed Heakl</a><sup>*</sup></span>
+      <span><a href="https://python-arch.github.io/">Abdelrahman Elsayed</a><sup>*</sup></span>
+      <span><a href="https://www.linkedin.com/in/rana-zayed-709a24280/">Rana Zayed</a></span>
+      <span><a href="https://amshaker.github.io/">Abdelrahman M. Shaker</a></span>
+      <span><a href="https://sites.google.com/view/fahadkhans">Fahad Shahbaz Khan</a></span>
+      <span><a href="https://salman-h-khan.github.io/">Salman Khan</a></span>
+    </div>
+    <p class="affil"><sup>*</sup>Equal contribution</p>
+    <a class="inst" href="https://mbzuai.ac.ae/" aria-label="Mohamed bin Zayed University of Artificial Intelligence">
+      <img class="only-light" src="assets/img/mbzuai_logo.svg" alt="MBZUAI, Mohamed bin Zayed University of Artificial Intelligence" height="44">
+      <img class="only-dark" src="assets/img/mbzuai_logo_dark.svg" alt="MBZUAI, Mohamed bin Zayed University of Artificial Intelligence" height="44">
+    </a>
+    <div class="cta">
+      <a class="btn primary" href="https://arxiv.org/abs/2612.17232"><svg><use href="#i-paper"/></svg>Paper</a>
+      <a class="btn" href="https://arxiv.org/pdf/2612.17232"><svg><use href="#i-paper"/></svg>PDF</a>
+      <a class="btn" href="https://github.com/ahmedheakl/EfficientStream"><svg><use href="#i-github"/></svg>Code</a>
+      <a class="btn" href="https://huggingface.co/papers/2612.17232"><span class="hf" aria-hidden="true">🤗</span>HF Papers</a>
+      <span class="btn soon" title="Model weights (0.8B, 2B and 4B) and proactive adapters are not released yet"><svg><use href="#i-db"/></svg>Models<small>soon</small></span>
+      <a class="btn" href="#demos"><svg><use href="#i-play"/></svg>Demos</a>
+      <a class="btn" href="#video"><svg><use href="#i-film"/></svg>Video</a>
+      <a class="btn" href="#bibtex"><svg><use href="#i-quote"/></svg>BibTeX</a>
+    </div>
+
+    <div class="hero-media reveal">
+      <div class="hero-frame">
+        <video id="hero-video" muted loop playsinline preload="auto" poster="media/posters/hero.jpg" aria-label="Four moments from the demos: a falling load, a sidewalk obstacle, a book found on a shelf, and a text drafted from a storefront">
+          <source src="media/hero.mp4" type="video/mp4">
+        </video>
+        <span class="hero-badge"><span class="live-dot"></span>EfficientStream-0.8B, running on the phone</span>
+        <button class="hero-play" id="hero-play" aria-label="Pause the background video"><svg><use href="#i-pause"/></svg></button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat accent reveal"><div class="num" data-count="0.12" data-dec="2"><span>0.12</span><small>s</small></div><div class="lbl">time to first token on an iPhone 17 Pro</div></div>
+      <div class="stat reveal"><div class="num" data-count="8" data-dec="0"><span>8</span><small>%</small></div><div class="lbl">of the battery for one hour of live video</div></div>
+      <div class="stat reveal"><div class="num" data-count="2.6" data-dec="1"><span>2.6</span><small>×</small></div><div class="lbl">faster than rebuilding the context, at comparable accuracy</div></div>
+      <div class="stat reveal"><div class="num" data-count="5.5" data-dec="1"><span>5.5</span><small>×</small></div><div class="lbl">faster answers than OneStreamer-4B, and 2.9% more accurate</div></div>
+      <div class="stat reveal"><div class="num" data-count="7.8" data-dec="1" data-prefix="+"><span>+7.8</span><small>%</small></div><div class="lbl">OVO-Timing F1 from timing correction</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="section tight" id="overview">
+  <div class="wrap tldr">
+    <div class="reveal">
+      <div class="eyebrow">Abstract</div>
+      <h2>Three needs, one fix: stop doing redundant work.</h2>
+      <div class="abstract">
+        <p>A video assistant on a phone or smart glasses must keep pace with the camera, retrieve events from long ago, and speak only when it should. Current streaming video LLMs miss at least one of these needs. Rebuilding the context at every step is slower than real time, keeping only recent frames forgets the past, and most models answer before the awaited event and keep answering after it.</p>
+        <details class="more">
+          <summary>Read the full abstract</summary>
+          <p style="margin-top:14px">The fix for all three is to avoid redundant work, which a video assistant pays for at every chunk. We present EfficientStream, a streaming video LLM that does not rebuild its context at every step, stores each chunk once, and is trained to answer once per event. It caches the context and, in hybrid models, evicts old chunks only from the attention layers. Evicted keys and values go to disk, and a question about the past places them back without re-encoding any frame. We trace early and redundant answers to training streams that end at the answer and do not show the model its mistakes. Timing correction extends these streams past the answer and trains on the model's rollouts, relabeling only its wrong answers, which raises OVO-Timing F1 by 7.8%.</p>
+          <p>By avoiding redundant work, EfficientStream sets a new accuracy-latency frontier among streaming video LLMs. On a GPU, caching makes EfficientStream-0.8B 2.6× faster than rebuilding its context, at comparable accuracy. On an iPhone 17 Pro, EfficientStream-0.8B streams live video for an hour on 8% of the battery, with a time to first token of 0.12 s.</p>
+        </details>
+      </div>
+    </div>
+    <div class="needs">
+      <div class="card need reveal">
+        <div class="ico"><svg><use href="#i-zap"/></svg></div>
+        <div><h3>Keep pace with the camera</h3><p>A streaming cache: each step encodes only the new chunk. Hybrid models evict old chunks from their attention layers only, and positions stay contiguous by rotating the cached keys.</p><span class="kpi">2.6× faster than rebuilding</span></div>
+      </div>
+      <div class="card need reveal">
+        <div class="ico"><svg><use href="#i-db"/></svg></div>
+        <div><h3>Remember what left the window</h3><p>A caption memory for the gist, and a KV memory on disk for the detail. One image embedding per chunk finds the right blocks, which go back into the cache without re-encoding a frame.</p><span class="kpi">8× lower TTFT than key scoring</span></div>
+      </div>
+      <div class="card need reveal">
+        <div class="ico"><svg><use href="#i-bell"/></svg></div>
+        <div><h3>Speak once, at the right time</h3><p>Timing correction: training streams that continue past the answer, then rounds on the model's own rollouts that relabel only its wrong answers.</p><span class="kpi">+7.8% OVO-Timing F1</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" style="padding-top:0">
+  <div class="wrap">
+    <figure class="card fig reveal">
+      <img src="assets/img/teaser_v2.webp" alt="Left, EfficientStream-0.8B on an iPhone 17 Pro streams, perceives and responds proactively. Right, accuracy against time on an MI210 for open models." width="2655" height="1434" loading="lazy">
+      <figcaption><b>EfficientStream streams, perceives and responds proactively in real time on a phone.</b> Left, EfficientStream-0.8B live on an iPhone 17 Pro. Right, accuracy against time on an MI210 for open models, as very few video LLMs can run on a phone.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section alt" id="demos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Live demos</div>
+      <h2>Ask once. It watches, and speaks up when it matters.</h2>
+      <p class="lead">Ten scenes with EfficientStream-0.8B running on a phone. Every request, alert, answer and timing shown comes from the phone's own log at the second it happened, and the phone's screen recording plays beside each clip. Click any line of the transcript to jump to it.</p>
+    </div>
+    <div class="chips reveal" id="demo-filters" role="group" aria-label="Filter demos by chapter"></div>
+    <div class="gallery reveal">
+      <div class="card player">
+        <div class="player-stage" id="stage">
+          <video id="demo-video" playsinline preload="none" poster="media/posters/fall_son.jpg"></video>
+          <button class="big-play" id="big-play" aria-label="Play this demo"><svg><use href="#i-play"/></svg></button>
+          <span class="loading" aria-hidden="true"></span>
+        </div>
+        <div class="controls">
+          <button class="ctl" id="d-prev" aria-label="Previous demo"><svg><use href="#i-prev"/></svg></button>
+          <button class="ctl" id="d-play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+          <button class="ctl" id="d-next" aria-label="Next demo"><svg><use href="#i-next"/></svg></button>
+          <div class="rail" id="rail" role="slider" tabindex="0" aria-label="Position in this demo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="rail-track"></div><div class="rail-fill" id="rail-fill"></div><div id="rail-marks"></div><div class="rail-head" id="rail-head"></div>
+          </div>
+          <span class="time" id="d-time">0:00 / 0:00</span>
+          <button class="ctl" id="d-mute" aria-label="Mute"><svg><use href="#i-speaker"/></svg></button>
+          <button class="ctl" id="d-auto" aria-label="Play the next demo automatically" aria-pressed="true" title="Autoplay next"><svg><use href="#i-loop"/></svg></button>
+          <button class="ctl" id="d-full" aria-label="Full screen"><svg><use href="#i-expand"/></svg></button>
+        </div>
+        <div class="player-info">
+          <div class="row" id="d-tags"></div>
+          <h3 id="d-title"></h3>
+          <p id="d-blurb"></p>
+          <p class="note" id="d-note"></p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card transcript" id="transcript" aria-live="polite"></div>
+        <div class="card demo-list"><h4>All scenes</h4><div class="demo-items" id="demo-items"></div></div>
+      </div>
+    </div>
+    <p class="demo-disclaimer">In these demos, recorded first-person clips stand in for the glasses' live camera, and the model runs on the phone shown at the right of each clip. The wearer's lines are spoken by a text-to-speech voice. Keys <span class="kbd">←</span> <span class="kbd">→</span> switch scenes and <span class="kbd">Space</span> plays or pauses.</p>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Method</div>
+      <h2>One state token per chunk, and nothing computed twice.</h2>
+      <p class="lead">EfficientStream reads a live video in one-second chunks and, after each chunk, emits one state token: <code>&lt;/Silence&gt;</code>, <code>&lt;/Standby&gt;</code>, <code>&lt;/Observe&gt;</code> (a caption), <code>&lt;/Summary&gt;</code> (an event summary), or <code>&lt;/Response&gt;</code> (an answer).</p>
+    </div>
+    <figure class="card fig reveal">
+      <img src="assets/img/teaser.webp" alt="EfficientStream overview: a window of recent chunks in the GPU cache, evicted chunks on disk, an image-embedding index on the GPU, and retrieval of past keys and values for a question" width="2247" height="845" loading="lazy">
+      <figcaption><b>Overview.</b> The GPU cache holds the system prompt, as an attention sink, and a window of recent chunks. Evicted chunks move to disk, and one image embedding per chunk stays on the GPU as a search index. A question about the past places the retrieved keys and values back into the cache without re-encoding any frame. Here, EfficientStream-0.8B answers a question at 4:00 with the chunks at 2:39–2:45, long after they left the window.</figcaption>
+    </figure>
+
+    <div class="sec-head reveal" style="margin-top:72px">
+      <h3 style="font-size:26px">Try it: the streaming cache and the KV memory</h3>
+      <p class="muted">Play the stream, switch to “Rebuild every step” to see the work a rebuilt context repeats, and ask about the past once the egg has left the window. The stream is an illustration of the mechanism (the window is drawn with 8 chunks, the models use 32); the timings come from the paper.</p>
+    </div>
+    <div class="card sim reveal" id="sim">
+      <div class="sim-top">
+        <div class="seg" role="group" aria-label="Context mode">
+          <button data-mode="cache" aria-pressed="true">EfficientStream cache</button>
+          <button data-mode="rebuild" aria-pressed="false">Rebuild every step</button>
+        </div>
+        <button class="btn sm" id="sim-play"><svg><use href="#i-pause"/></svg><span>Pause</span></button>
+        <button class="btn sm" id="sim-reset">Restart</button>
+        <span class="spacer"></span>
+        <span class="sim-clock" id="sim-clock">t = 0:00</span>
+        <button class="btn sm ask" id="sim-ask" disabled>Ask: “What did I crack into the bowl at the start?”</button>
+      </div>
+      <div class="sim-canvas"><svg id="sim-svg" viewBox="0 0 1000 400" role="img" aria-label="Animated diagram of the GPU cache window, the disk and the GPU index"></svg></div>
+      <div class="sim-bottom">
+        <div><h4>Caption memory</h4><div class="capmem" id="capmem"><span class="empty">Captions and summaries appear here as the model writes them.</span></div></div>
+        <div><h4>Work per step</h4>
+          <div class="meter-row"><span>Frames encoded</span><div class="meter"><i id="m-enc" style="--c:var(--brand)"></i></div><b id="m-enc-v">1</b></div>
+          <div class="meter-row"><span>Tokens prefilled</span><div class="meter"><i id="m-pre" style="--c:var(--brand-2)"></i></div><b id="m-pre-v">1×</b></div>
+          <p class="small muted" id="m-note" style="margin:10px 0 0"></p>
+        </div>
+        <div class="answer-box" id="answer-box"><h4>Question about the past</h4><p class="small muted" style="margin:0">Asking unlocks at 0:20, once the chunk at 0:10 has been evicted from the window.</p></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--tok-silence)"></i>Silence</span>
+        <span><i style="background:var(--tok-observe)"></i>Observe (caption)</span>
+        <span><i style="background:var(--tok-summary)"></i>Summary (triggered on a scene change)</span>
+        <span><i style="background:var(--tok-response)"></i>Response</span>
+        <span><i style="background:#e0a63b"></i>System prompt, kept as the attention sink</span>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:28px">
+      <figure class="card fig reveal">
+        <img src="assets/img/captions.webp" alt="Keeping the caption memory free of repeats" width="1462" height="789" loading="lazy">
+        <figcaption><b>A caption memory without repeats.</b> (1) A caption whose first six tokens repeat the previous one is rolled back, and the step counts as silence. (2) A summary removes the captions it repeats. (3) When the similarity between neighboring frames drops below κ, the model is made to write a summary.</figcaption>
+      </figure>
+      <div class="card chart-card reveal" id="retr-card">
+        <div class="chart-head"><h3>Answering about the past</h3>
+          <div class="seg" role="group" aria-label="Device"><button data-dev="iphone" aria-pressed="true">iPhone 17 Pro</button><button data-dev="mi210" aria-pressed="false">MI210</button></div>
+        </div>
+        <p class="chart-sub">Seconds added to the time to first token by 16 retrieved past chunks, against answering without the past.</p>
+        <div class="chart" id="chart-retr"></div>
+        <p class="small muted" style="margin:6px 0 0">Re-encoding the frames runs the vision encoder again. Key scoring compares the question with every stored key. Our index compares it with one image embedding per chunk, and layer sharing lets the prompt stop early in the network.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="timing">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Learning when to speak</div>
+      <h2>Timing correction: answer once, inside the event.</h2>
+      <p class="lead">Almost every proactive training stream (98.8%) ends at its answer, and none contains the model's own mistakes. So models learn to answer early, and keep answering after the event. Timing correction fixes both, without new annotation.</p>
+    </div>
+    <div class="timing-grid">
+      <div class="card tl-card reveal">
+        <div class="chart-head" style="margin-bottom:12px">
+          <h3>An OmniMMI clip, before and after</h3>
+          <div class="seg" role="group" aria-label="Model"><button data-tl="sft" aria-pressed="true">SFT model π₀</button><button data-tl="ours" aria-pressed="false">After timing correction</button></div>
+        </div>
+        <div class="tl-q"><svg><use href="#i-mic"/></svg><span>“Notify me when the video shows a man painting a portrait on the side of the road.”</span></div>
+        <svg class="tl-svg" id="tl-svg" viewBox="0 0 600 150" role="img" aria-label="Timeline of the clip with the event window and the model's alerts"></svg>
+        <div class="tl-out" id="tl-out"></div>
+      </div>
+      <div class="card chart-card reveal">
+        <div class="chart-head"><h3>Accuracy against missed alerts</h3></div>
+        <p class="chart-sub">EfficientStream-4B. Making the model speak less (a higher threshold, GRPO, hard silence targets) leaves more OmniMMI clips without any alert. Timing correction raises accuracy and keeps the alerts.</p>
+        <div class="chart" id="chart-alts"></div>
+      </div>
+    </div>
+    <div class="card tl-card reveal" style="margin-top:20px">
+      <div class="chart-head">
+        <h3>What each stage fixes</h3>
+        <div class="seg" role="group" aria-label="Training stage" id="stage-seg"></div>
+      </div>
+      <p class="chart-sub" id="stage-desc"></p>
+      <div class="metrics" id="metrics"></div>
+    </div>
+    <figure class="card fig reveal" style="margin-top:20px">
+      <img src="assets/img/training.webp" alt="Timing correction: Stage 1 adds silence after the answer; each round of Stage 2 relabels the model's wrong answers in its own history" width="2270" height="840" loading="lazy">
+      <figcaption><b>Timing correction.</b> (a) The SFT model π₀ alerts too early and again after the event. (b) Stage 1 adds silence after the answer, and each round of Stage 2 relabels the model's wrong answers in its history (blue: cross-entropy targets, gray: KL toward π<sub>k</sub>). (c) The final model alerts once, inside the event.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Results</div>
+      <h2>A new accuracy–latency frontier.</h2>
+      <p class="lead">EfficientStream-4B is the most accurate open model on average in both benchmark groups and answers 5.5× faster than OneStreamer-4B. EfficientStream-0.8B is the fastest model of all.</p>
+    </div>
+    <div class="card chart-card reveal">
+      <div class="chart-head">
+        <h3>Accuracy against time to answer</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="seg" role="group" aria-label="Benchmark group"><button data-grp="pm" aria-pressed="true">Perception &amp; memory</button><button data-grp="pro" aria-pressed="false">Proactive</button></div>
+          <div class="seg" role="group" aria-label="Closed-source models"><button data-closed="0" aria-pressed="true">Open models</button><button data-closed="1" aria-pressed="false">+ Closed source</button></div>
+        </div>
+      </div>
+      <p class="chart-sub">Average accuracy (%) against seconds from a question to the end of its answer, on one AMD MI210 for open models. Up and to the left is better. Hover a point for its scores.</p>
+      <div class="chart" id="chart-frontier"></div>
+      <div class="chart-legend">
+        <span><i style="background:var(--series-ours)"></i>EfficientStream (0.8B, 2B, 4B)</span>
+        <span><i style="background:var(--series-rival)"></i>OneStreamer-4B</span>
+        <span><i style="background:var(--series-other)"></i>Other open models</span>
+        <span id="lg-closed" hidden><i class="hollow"></i>Closed source (API time)</span>
+      </div>
+    </div>
+
+    <div class="card table-card reveal" style="margin-top:20px">
+      <div class="table-tools">
+        <div class="chips" id="tbl-filter" role="group" aria-label="Filter rows"></div>
+        <span class="spacer" style="flex:1"></span>
+        <span class="small muted">Click a column to sort.</span>
+      </div>
+      <div class="table-scroll"><table class="res" id="tbl-sota"></table></div>
+      <div class="table-foot">Underlined: best among models with at most 4B parameters. <sup>★</sup> Proactive cells by polling, where the model is asked every second whether to respond. Latency in seconds, from a question to the end of its answer.</div>
+    </div>
+
+    <div class="grid-2 results-row" style="margin-top:20px">
+      <div class="card chart-card reveal">
+        <div class="chart-head"><h3>Building EfficientStream-0.8B</h3></div>
+        <p class="chart-sub">Each row adds one change to the row above. Speed is how many times faster than real time the stream runs on an MI210, and Time is seconds to answer.</p>
+        <div class="scroll-x"><table class="build" id="tbl-build"></table></div>
+        <p class="small muted" style="margin:10px 0 0">Caching keeps the accuracy of rebuilding and streams 2.6× faster. Retrieval adds up to 4.9% on the benchmarks about the past, and smaller frames and 4-bit storage more than pay for its time. OVO is OVO-Bench, SB StreamingBench real-time, StB StreamBench, TP TwinPast.</p>
+      </div>
+      <div class="card chart-card reveal">
+        <div class="chart-head"><h3>Needles in streams up to an hour</h3></div>
+        <p class="chart-sub">Needle accuracy (%) of EfficientStream-0.8B, 10 needles per stream length, with the KV memory and with captions only. Below each length, the index size and the retrieval time on the iPhone 17 Pro.</p>
+        <div class="chart" id="chart-needles"></div>
+        <div class="chart-legend"><span><i class="sq" style="background:var(--series-ours)"></i>With the KV memory</span><span><i class="sq" style="background:var(--series-other)"></i>Captions only</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="phone">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">On the phone</div>
+      <h2>An hour of live video on an iPhone 17 Pro.</h2>
+      <p class="lead">Every model runs fully on the device, on battery, with the screen on. Power is the whole-device draw, so it counts everything from video decoding to the display. EfficientStream-0.8B streams at 0.25 s per second of video, and its time per update stays flat over the hour.</p>
+    </div>
+    <div class="phone-grid">
+      <div class="card chart-card reveal">
+        <div class="chart-head"><h3>Compare on the phone</h3></div>
+        <div class="chips" id="phone-metric" role="group" aria-label="Metric" style="margin:6px 0 10px"></div>
+        <p class="chart-sub" id="phone-sub"></p>
+        <div class="chart" id="chart-phone"></div>
+        <div class="chart-legend"><span><i class="sq" style="background:var(--series-ours)"></i>EfficientStream-0.8B</span><span><i class="sq" style="background:var(--series-rival)"></i>Our weights with the OneStreamer protocol</span><span><i class="sq" style="background:var(--series-other)"></i>Other methods</span></div>
+      </div>
+      <div style="display:grid;gap:20px">
+        <div class="card chart-card reveal" id="batt-card">
+          <div class="chart-head"><h3>One hour, on battery</h3><button class="btn sm" id="batt-run"><svg><use href="#i-play"/></svg>Run the hour</button></div>
+          <p class="chart-sub">Battery used in one hour of live video (Table 5). The same weights with the OneStreamer protocol rebuild the prompt after every question, so a full charge lasts 1.7× longer with ours.</p>
+          <div class="batteries" id="batteries"></div>
+          <div class="batt-clock"><span id="batt-time">0 of 60 min</span><span>Peak temperature 32.9 °C, nominal for the whole hour</span></div>
+        </div>
+        <figure class="card fig reveal">
+          <img src="assets/img/phone_demo.webp" alt="EfficientStream-0.8B on an iPhone 17 Pro, reporting an event and answering a question from its KV cache" width="1399" height="1215" loading="lazy">
+          <figcaption><b>EfficientStream-0.8B on an iPhone 17 Pro.</b> (a) Asked to report when the woman photographs and pets her dog. (b) Answering a question about the scene from its KV cache.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="examples">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Qualitative results</div>
+      <h2>Answers that need the past.</h2>
+      <p class="lead">On questions whose evidence left the recent frames long ago, EfficientStream brings the evidence back from its KV memory. The examples compare it with OneStreamer-4B, which keeps the past as captions.</p>
+    </div>
+    <div class="tabs chips" id="qual-tabs" role="tablist">
+      <button class="chip" role="tab" aria-pressed="true" aria-controls="q-twin">TwinPast</button>
+      <button class="chip" role="tab" aria-pressed="false" aria-controls="q-sb">StreamBench</button>
+      <button class="chip" role="tab" aria-pressed="false" aria-controls="q-ret">Scored retrieval</button>
+    </div>
+    <figure class="card fig tabpanel" id="q-twin">
+      <img src="assets/img/qual_twinpast.webp" alt="Qualitative examples on TwinPast" width="2311" height="1198" loading="lazy">
+      <figcaption><b>TwinPast.</b> The two videos of each pair differ only in an earlier scene (colored frames), end the same way (gray frames), and receive the same question at the same time. OneStreamer-4B gives both videos the same answer, while EfficientStream tells them apart.</figcaption>
+    </figure>
+    <figure class="card fig tabpanel" id="q-sb" hidden>
+      <img src="assets/img/qual_streambench.webp" alt="Qualitative examples on StreamBench" width="2311" height="1051" loading="lazy">
+      <figcaption><b>StreamBench.</b> The evidence for each question (green frames) left the recent frames at least 40 seconds before the question. The benchmark judge marks every answer of OneStreamer-4B as wrong and every answer of EfficientStream as right.</figcaption>
+    </figure>
+    <figure class="card fig tabpanel" id="q-ret" hidden>
+      <img src="assets/img/supp_ret_examples.webp" alt="Scored retrieval recalls the evidence" width="1784" height="1675" loading="lazy" style="max-width:860px;margin:0 auto">
+      <figcaption><b>Scored retrieval recalls the evidence, not the opening of the stream.</b> Four TwinPast questions asked 30 to 35 s after their evidence ends, answered by EfficientStream-0.8B with our retrieval score (similarity, sharpness and recency) and with similarity alone.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section alt" id="video">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Full demo</div>
+      <h2>The whole demo, start to finish.</h2>
+      <p class="lead">4 minutes 31 seconds, with sound: the setup, ten scenes in four chapters, and the numbers.</p>
+    </div>
+    <div class="card full-video reveal">
+      <video id="full-video" controls playsinline preload="none" poster="media/posters/full.jpg">
+        <source src="media/EfficientStream_demo.mp4" type="video/mp4">
+      </video>
+      <div class="chapters" id="chapters"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" id="bibtex">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="eyebrow">Citation</div><h2>BibTeX</h2></div>
+    <div class="card bib reveal">
+      <button class="btn sm copy" id="copy-bib"><svg><use href="#i-copy"/></svg><span>Copy</span></button>
+<pre id="bib-text">@misc{heakl2026efficientstream,
+  title         = {{EfficientStream: Towards Real-Time Streaming Video Understanding on Mobile Devices}},
+  author        = {Heakl, Ahmed and Elsayed, Abdelrahman and Zayed, Rana and Shaker, Abdelrahman M and Khan, Fahad Shahbaz and Khan, Salman},
+  year          = {2026},
+  eprint        = {2612.17232},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:var(--ink)">EfficientStream</b> · Mohamed bin Zayed University of Artificial Intelligence · <a href="https://arxiv.org/abs/2612.17232">arXiv:2612.17232</a> · <a href="https://github.com/ahmedheakl/EfficientStream">GitHub</a></div>
+    <div id="credits">Some demo clips come from public videos: <a href="https://www.youtube.com/watch?v=DEoxr-vKTxI">a blind cane user's walk</a>, <a href="https://www.youtube.com/watch?v=MFWqQM6cGG0">a bookshop walk</a> and <a href="https://www.youtube.com/watch?v=Kvo0g05m-G0">a New York street walk</a> on YouTube, and a site-camera clip by @kuvalda_21 on TikTok. All rights to these clips remain with their owners.</div>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure">
+  <button class="icon-btn close" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <img alt="">
+</div>
+
+<script src="assets/js/demos-data.js"></script>
+<script src="assets/js/results-data.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/demos.js"></script>
+<script src="assets/js/sim.js"></script>
+<script src="assets/js/timing.js"></script>
+<script src="assets/js/charts.js"></script>
+</body>
+</html>
