@@ -1,0 +1,17 @@
+# EfficientStream-4B (perception and proactive) inside OneStreamer's evaluation code. Python 3.10, CUDA 12.8.
+# The versions the paper's numbers were produced with.
+torch==2.7.1
+torchvision==0.22.1
+transformers==4.57.6
+accelerate==1.12.0
+flash-attn==2.7.4.post1
+peft==0.17.1
+open_clip_torch==3.3.0
+timm==1.0.30
+ftfy==6.3.1
+decord==0.6.0
+av==14.2.0
+opencv-python==4.13.0.92
+numpy==1.26.4
+safetensors==0.7.0
+# plus OneStreamer's Eval requirements (github.com/MCG-NJU/OneStreamer, Eval/README)

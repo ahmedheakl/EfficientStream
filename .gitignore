@@ -1,0 +1,3 @@
+configs/paths.sh
+__pycache__/
+*.pyc
