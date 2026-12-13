@@ -144,10 +144,11 @@ training/                    the training code (training/README.md)
 
 ## Training
 
-`training/` holds the code that trained the three checkpoints: Stage 1 and the timing-correction rounds, with the released
-runs' record lists in `data/train/`. Steps, data sources and settings are in [training/README.md](training/README.md).
+`training/` holds the training code: Stage 0 (streaming training from the Qwen base models), then Stage 1 and the
+timing-correction rounds, with the released runs' record lists in `data/train/`. Steps, data sources and settings are in [training/README.md](training/README.md).
 
 ```bash
+scripts/train_stream.sh 4b all   # Stage 0: the streaming 4B from Qwen3-VL-4B-Instruct (2b, 0.8b: from Qwen3.5)
 scripts/train_4b.sh all          # data, Stage 1, round 1, round 2
 scripts/train_small.sh 2b        # Stage 1 and round 1, after the data step
 ```
