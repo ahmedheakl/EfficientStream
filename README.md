@@ -54,7 +54,7 @@ once, and is trained to answer once per event.
 - [x] Paper on [arXiv](https://arxiv.org/abs/2612.17232) and [Hugging Face Papers](https://huggingface.co/papers/2612.17232)
 - [x] Model weights (0.8B, 2B and 4B) on [Hugging Face](https://huggingface.co/pythn/EfficientStream)
 - [x] Cleaner evaluation code for all benchmarks
-- [ ] Training code (the fine-tuning strategy), coming soon
+- [x] Training code
 - [ ] Training data
 
 ## How it works
@@ -137,8 +137,19 @@ efficientstream/qwen35/      the 0.8B and 2B: streaming loop, KV cache of past s
 efficientstream/qwen3vl/     the 4B: KV-cached caption stream and frame retrieval
 efficientstream/proactive/   proactive mode: the KV-cached proactive sessions
 scoring/                     scorers and the StreamBench judge
-scripts/                     one script per group of benchmarks
-data/                        question files
+scripts/                     one script per group of benchmarks, and the training runs
+data/                        question files and the training records
+training/                    the training code (training/README.md)
+```
+
+## Training
+
+`training/` holds the code that trained the three checkpoints: Stage 1 and the timing-correction rounds, with the released
+runs' record lists in `data/train/`. Steps, data sources and settings are in [training/README.md](training/README.md).
+
+```bash
+scripts/train_4b.sh all          # data, Stage 1, round 1, round 2
+scripts/train_small.sh 2b        # Stage 1 and round 1, after the data step
 ```
 
 ## Acknowledgements

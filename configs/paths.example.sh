@@ -14,3 +14,11 @@ export STREAMBENCH_JUDGE=NousResearch/Meta-Llama-3-8B-Instruct   # or a local co
 export PY_4B=python
 export PY_SMALL=python
 export PY_VLLM=python                                  # the ProactiveVQA judge server (requirements/judges.txt)
+# Training (training/README.md)
+export ES_TRAIN_DATA=/path/to/train_data                # records, frames and rollouts
+export ES_TRAIN_MEDIA=/path/to/train_media              # the downloaded video packages (several TB)
+export ES_TRAIN_OUT=/path/to/train_out                  # checkpoints: 4b/{stage1,round1,round2}, 2b/..., 0.8b/...
+export ES_ONESTREAMER_1M=$ES_TRAIN_DATA/OneStreamer-1M  # the annotations (the data step downloads revision afcc823)
+export ES_BASE_4B=/path/to/stream-qwen3vl-4b            # the streaming Qwen3-VL-4B base of the 4B
+export ES_BASE_2B=/path/to/stream-qwen3.5-2b            # the streaming Qwen3.5 bases of the small models
+export ES_BASE_0P8B=/path/to/stream-qwen3.5-0.8b
