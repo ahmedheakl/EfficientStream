@@ -2,7 +2,7 @@
 # Stage 0, streaming training (training/stream_train.py): a Qwen base model -> the streaming checkpoint that Stage 1 starts
 # from ($ES_TRAIN_OUT/<size>/stream/final, the default ES_BASE_<size>).
 #   data   the 1,039,843 records of the released runs (data/train/stream_refs.jsonl.gz), rebuilt from the OneStreamer-1M
-#          annotations and the media under $ES_TRAIN_MEDIA (training/README.md, "Stage 0 media"); first lists, per package,
+#          annotations and the media under $ES_TRAIN_MEDIA (training/README.md, "Data"); first lists, per package,
 #          the media still missing ($ES_TRAIN_DATA/stream/missing.txt). The records are shared by the three sizes.
 #   train  one pass, 192 windows per optimizer step; resumable from $ES_TRAIN_OUT/<size>/stream/last (rerun the command)
 # Bases: Qwen/Qwen3-VL-4B-Instruct, Qwen/Qwen3.5-2B, Qwen/Qwen3.5-0.8B at the revisions below. GPUs: $GPUS on this node
