@@ -21,7 +21,7 @@
   <a href="https://huggingface.co/papers/2612.17232"><img src="https://img.shields.io/badge/Paper-Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=000" alt="Paper on Hugging Face"></a>
   <a href="https://ahmedheakl.github.io/EfficientStream/#video"><img src="https://img.shields.io/badge/Demo-Video-1f5f9e?style=for-the-badge&logo=airplayvideo&logoColor=white" alt="Demo video"></a>
   <br>
-  <a href="https://huggingface.co/pythn/EfficientStream"><img src="https://img.shields.io/badge/Models-Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=000" alt="Models on Hugging Face"></a>
+  <a href="https://huggingface.co/ahmedheakl/EfficientStream-4B"><img src="https://img.shields.io/badge/Models-Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=000" alt="Models on Hugging Face"></a>
   <img src="https://img.shields.io/badge/Data-coming%20soon-9aa5ab?style=for-the-badge&logo=huggingface&logoColor=white" alt="Training data, coming soon">
   <a href="https://github.com/ahmedheakl/EfficientStream/stargazers"><img src="https://img.shields.io/github/stars/ahmedheakl/EfficientStream?style=for-the-badge&logo=github&color=0b2537" alt="GitHub stars"></a>
 </p>
@@ -52,7 +52,7 @@ once, and is trained to answer once per event.
 ## Release checklist
 
 - [x] Paper on [arXiv](https://arxiv.org/abs/2612.17232) and [Hugging Face Papers](https://huggingface.co/papers/2612.17232)
-- [x] Model weights (0.8B, 2B and 4B) on [Hugging Face](https://huggingface.co/pythn/EfficientStream)
+- [x] Model weights on Hugging Face ([4B](https://huggingface.co/ahmedheakl/EfficientStream-4B), [2B](https://huggingface.co/ahmedheakl/EfficientStream-2B) and [0.8B](https://huggingface.co/ahmedheakl/EfficientStream-0.8B))
 - [x] Cleaner evaluation code for all benchmarks
 - [x] Training code
 - [ ] Training data
@@ -88,15 +88,17 @@ Each size is one checkpoint, used for perception, memory and proactive response.
 
 | Size | Backbone | Model |
 |---|---|---|
-| 4B | Qwen3-VL-4B | `efficientstream-4b` |
-| 2B | Qwen3.5-2B | `efficientstream-2b` |
-| 0.8B | Qwen3.5-0.8B | `efficientstream-0.8b` |
+| 4B | Qwen3-VL-4B | [EfficientStream-4B](https://huggingface.co/ahmedheakl/EfficientStream-4B) |
+| 2B | Qwen3.5-2B | [EfficientStream-2B](https://huggingface.co/ahmedheakl/EfficientStream-2B) |
+| 0.8B | Qwen3.5-0.8B | [EfficientStream-0.8B](https://huggingface.co/ahmedheakl/EfficientStream-0.8B) |
 
-The weights are on Hugging Face at [pythn/EfficientStream](https://huggingface.co/pythn/EfficientStream). Retrieval uses
-MobileCLIP2-S0 as its frame index. Download both into `ES_MODELS`:
+Each model card shows how to run it with Transformers and vLLM. Retrieval uses MobileCLIP2-S0 as its frame index.
+The evaluation scripts load the checkpoints from these folders in `ES_MODELS`:
 
 ```bash
-hf download pythn/EfficientStream --local-dir $ES_MODELS
+hf download ahmedheakl/EfficientStream-4B --local-dir $ES_MODELS/efficientstream-4b
+hf download ahmedheakl/EfficientStream-2B --local-dir $ES_MODELS/efficientstream-2b
+hf download ahmedheakl/EfficientStream-0.8B --local-dir $ES_MODELS/efficientstream-0.8b
 hf download timm/MobileCLIP2-S0-OpenCLIP --local-dir $ES_MODELS/mobileclip2-s0
 ```
 
