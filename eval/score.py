@@ -3,7 +3,7 @@
 OVO-Bench       the official score: per group (real-time, backward, forward) the mean of its subtasks' accuracies, then the mean of
                 the three groups. Forward questions are scored by substring match of the answer (Yes / No), the others by option letter.
 StreamingBench  accuracy over its 2,495 real-time questions (ODV-Bench: accuracy over its questions).
-StreamBench     Llama-3-8B judge (scoring/judge_streambench.py), the mean over its six classes of the share judged 'yes'.
+StreamBench     Llama-3-8B judge (eval/judge_streambench.py), the mean over its six classes of the share judged 'yes'.
 TwinPast        branch accuracy and pair accuracy (both branches of a pair right) over all 350 pairs; a missing branch counts as wrong.
 
 usage:

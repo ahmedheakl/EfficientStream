@@ -6,7 +6,7 @@ replaced by the KV-cached one, on the CRR, REC and SSR tasks. Each question is s
 the reported score is the mean of --seed_offset 0 and 1. Writes <out>/results_<shard>.jsonl, one line per question
 (index, sample_id, task, and the harness's prediction JSON), and skips the questions already there.
 Run from the OneStreamer harness's Eval/ directory (ONESTREAMER_EVAL), with ES_WORK and ES_DATA set (configs/paths.sh).
-Score with scoring/proactive_score.py ovot.
+Score with eval/proactive_score.py ovot.
 usage: ovo_timing.py --model <checkpoint> --out <dir> [--seed_offset 0] [--shard k --nshards n] [--limit n]"""
 import argparse
 import json

@@ -7,7 +7,7 @@ earlier seconds that best match the question (MobileCLIP2-S0 frame retrieval; th
 --store-bits bits), the last WINDOW seconds of video (the newest at source pixels) and the question. A question with a
 `start` is asked on the stream of the video from `start` on, timed from it.
 
-Writes one JSON line per question to <out prefix>.jsonl (the answer under runs.mega, read by scoring/score.py); a rerun
+Writes one JSON line per question to <out prefix>.jsonl (the answer under runs.mega, read by eval/score.py); a rerun
 skips the questions already there. Run by scripts/eval_small.sh, which splits the videos into shards.
 
 usage: stream_eval.py <questions.jsonl> <shard> <nshards> <out prefix> --model DIR --encoder DIR --store-bits {4,8}
@@ -79,7 +79,7 @@ def ask(m, stream, captions, frames, recent, q, bits):
                right=letter == q["answer"] if q.get("options") else None, ttft=round(r["ttft"], 4),
                total=round(r["total"], 4), prompt_tokens=r["prompt_tokens"], spliced=r["spliced"], seconds=sec,
                search=round(search, 4))
-    rec["runs"] = {"mega": run}                           # the key scoring/score.py reads
+    rec["runs"] = {"mega": run}                           # the key eval/score.py reads
     rec.update(rolled=stream.rolled, captions=stream.captions, store_mb=round(stream.store.mb(), 2),
                context_tokens=stream.cache.get_seq_length())
     return rec

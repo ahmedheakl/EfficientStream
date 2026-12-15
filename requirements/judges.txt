@@ -1,3 +1,3 @@
-# The judges. StreamBench: Meta-Llama-3-8B-Instruct through transformers (scoring/judge_streambench.py, any env of this repo).
+# The judges. StreamBench: Meta-Llama-3-8B-Instruct through transformers (eval/judge_streambench.py, any env of this repo).
 # ProactiveVideoQA: Qwen3-235B-A22B-FP8 served with vLLM (thinking off), queried by OneStreamer's own judge client.
 vllm==0.27.1

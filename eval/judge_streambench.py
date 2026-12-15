@@ -6,7 +6,7 @@ Meta-Llama-3-8B-Instruct (STREAMBENCH_JUDGE), replicated with its quirks:
     no trailing assistant header
   * every {...} in the output is tried with ast.literal_eval and the last one that parses is merged into the record
     (none: the record has no llama_pred and counts as 'no')
-scoring/score.py streambench then takes, per class, the share judged 'yes' and averages the classes.
+eval/score.py streambench then takes, per class, the share judged 'yes' and averages the classes.
 
 usage: judge_streambench.py <input.jsonl: qid, question, label, predict, class> <output.jsonl>
 """

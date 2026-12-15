@@ -22,7 +22,7 @@ usage: streambench_run.py run <model> <shard> <nshard>     one GPU process; resu
                                                             (OS_STB_ALLOW_PARTIAL=1: the answers there are)
 files (under ES_WORK): out/os_stb_<model>_memory_es4b.shard<i>.jsonl     one line per question: qid, pred, ...
                        cache/onestreamer/StreamBench/memory_es4b/        the memory timelines (the harness's cache files)
-                       out/os_judge/os_stb_<model>_memory_es4b.in.jsonl  the judge input (scoring/judge_streambench.py)
+                       out/os_judge/os_stb_<model>_memory_es4b.in.jsonl  the judge input (eval/judge_streambench.py)
 """
 import glob, json, math, os, re, sys, time
 from pathlib import Path
@@ -162,7 +162,7 @@ def visible(text):
 
 
 def judge_in(model):
-    """One row per question in index order, in the format scoring/judge_streambench.py reads; written once."""
+    """One row per question in index order, in the format eval/judge_streambench.py reads; written once."""
     name = run_name(model)
     path = f"{ROOT}/out/os_judge/{name}.in.jsonl"
     if os.path.exists(path):

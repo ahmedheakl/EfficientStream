@@ -59,13 +59,13 @@ for s in $SH; do
 done; wait
 [ "${SMOKE:-0}" = 1 ] && export OS_STB_ALLOW_PARTIAL=1
 $PY_4B $ES_REPO/efficientstream/qwen3vl/streambench_run.py judge-in $MODEL
-CUDA_VISIBLE_DEVICES=${GPUS[0]} $PY_4B $ES_REPO/scoring/judge_streambench.py $ES_WORK/out/os_judge/os_stb_${MODEL}_memory_es4b.in.jsonl $W/streambench.judged.jsonl
+CUDA_VISIBLE_DEVICES=${GPUS[0]} $PY_4B $ES_REPO/eval/judge_streambench.py $ES_WORK/out/os_judge/os_stb_${MODEL}_memory_es4b.in.jsonl $W/streambench.judged.jsonl
 # TwinPast (700 branches): the model captions each video up to the question itself, then answers with the same retrieval
 TN=$NG; TS=$(seq 0 $((NG - 1))); [ "${SMOKE:-0}" = 1 ] && { TN=350; TS=349; }        # smoke: one shard of two branches
 for s in $TS; do
   CUDA_VISIBLE_DEVICES=${GPUS[$((s % NG))]} $PY_4B $ES_REPO/efficientstream/qwen3vl/twinpast_run.py $MODEL es4b_twinpast $s $TN > $W/logs/tp.s$s.log 2>&1 &
 done; wait
-S=$ES_REPO/scoring/score.py
+S=$ES_REPO/eval/score.py
 { echo "OVO-Bench";      python3 $S ovo $W/pred/$MODEL/ovobench/ovo $W/pred/$MODEL/ovobench/fwd
   echo "StreamingBench"; python3 $S mcq $W/pred/$MODEL/streamingbench/sb
   echo "ODV-Bench";      python3 $S mcq $W/pred/$MODEL/ovobench/odv

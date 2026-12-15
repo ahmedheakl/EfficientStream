@@ -131,14 +131,14 @@ scripts/eval_proactive.sh 4b 0 1 2 3        # any size: OVO-Timing, OmniMMI-PA, 
 ```
 
 The arguments are GPU ids. `SMOKE=1` runs two questions per benchmark to check the setup, and a script that stops resumes
-where it left off. Scores go to `scores.txt` under `ES_WORK`. StreamBench (Llama-3-8B judge) and OVO-Timing sample, so a
-rerun can move them by about one point.
+where it left off. [eval/README.md](eval/README.md) walks through the setup, the data layout, where each script writes its
+scores and how each benchmark is scored.
 
 ```
 efficientstream/qwen35/      the 0.8B and 2B: streaming loop, KV cache of past seconds, retrieval
 efficientstream/qwen3vl/     the 4B: KV-cached caption stream and frame retrieval
 efficientstream/proactive/   proactive mode: the KV-cached proactive sessions
-scoring/                     scorers and the StreamBench judge
+eval/                        scorers, the StreamBench judge and the evaluation guide
 scripts/                     one script per group of benchmarks, and the training runs
 data/                        question files and the training records
 training/                    the training code (training/README.md)

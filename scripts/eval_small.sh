@@ -35,8 +35,8 @@ lane() {   # one GPU: takes the next unclaimed shard until none is left; a finis
 for g in "${GPUS[@]}"; do lane $g & sleep 5; done; wait
 [ "$(ls $O/claims/*.done | wc -l)" -eq "$(wc -l < $TASKS)" ] || { echo "some shards failed; rerun the same command to finish them"; exit 1; }
 # StreamBench: the Llama-3-8B judge (it samples, as StreamChat's script does)
-python3 $ES_REPO/scoring/score.py judge-in-qwen35 $O/run $O/streambench.judge_in.jsonl
-CUDA_VISIBLE_DEVICES=${GPUS[0]} $PY_4B $ES_REPO/scoring/judge_streambench.py $O/streambench.judge_in.jsonl $O/streambench.judged.jsonl
-python3 $ES_REPO/scoring/score.py qwen35 $O/run > $O/scores.json
-python3 $ES_REPO/scoring/score.py streambench $O/streambench.judged.jsonl > $O/streambench.json
+python3 $ES_REPO/eval/score.py judge-in-qwen35 $O/run $O/streambench.judge_in.jsonl
+CUDA_VISIBLE_DEVICES=${GPUS[0]} $PY_4B $ES_REPO/eval/judge_streambench.py $O/streambench.judge_in.jsonl $O/streambench.judged.jsonl
+python3 $ES_REPO/eval/score.py qwen35 $O/run > $O/scores.json
+python3 $ES_REPO/eval/score.py streambench $O/streambench.judged.jsonl > $O/streambench.json
 cat $O/scores.json $O/streambench.json

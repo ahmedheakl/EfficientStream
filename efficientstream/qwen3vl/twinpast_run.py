@@ -8,7 +8,7 @@ flash_attention_2 (as the harness's own runner does) instead of sdpa. EfficientS
 
 usage: twinpast_run.py <model> <name> <shard> <nshard>   (the model name as in the models.json of the harness tree
                                                           OS_EVAL, default ONESTREAMER_EVAL)
-output: ES_WORK/out/twinpast/<name>.shard<k>.jsonl, one line per branch (scoring/score.py twinpast)."""
+output: ES_WORK/out/twinpast/<name>.shard<k>.jsonl, one line per branch (eval/score.py twinpast)."""
 import json, os, sys, time
 from pathlib import Path
 

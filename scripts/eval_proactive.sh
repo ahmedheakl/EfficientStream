@@ -65,7 +65,7 @@ done; wait
 $PY -I $LIVEPROBENCH_SRC/score.py $W/lpb/efficientstream-$SIZE/full_a_s*of$NG/predictions.jsonl --summary-out $W/lpb/summary.json > $W/logs/lpb_score.log
 fi
 
-S=$ES_REPO/scoring/proactive_score.py
+S=$ES_REPO/eval/proactive_score.py
 { on ovot       && { echo "OVO-Timing";   python3 $S ovot $W/ovot_s0 $W/ovot_s1; }
   on omnimmi    && { echo "OmniMMI-PA";   python3 $S omnimmi $W/release/efficientstream-$SIZE/omnimmi/pa_kv; }
   on pvqa_judge && { echo "ProactiveVQA"; python3 $S pvqa $W/judge; }
