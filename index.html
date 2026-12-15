@@ -3,15 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EfficientStream: Real-Time Streaming Video Understanding on Mobile Devices</title>
-<meta name="description" content="EfficientStream is a streaming video LLM that keeps pace with the camera, retrieves events from long ago, and speaks only when it should. On an iPhone 17 Pro it streams live video for an hour on 8% of the battery, with a time to first token of 0.12 s.">
-<meta property="og:type" content="website">
+<title>EfficientStream: Towards Real-Time Streaming Video Understanding on Mobile Devices</title>
+<meta name="description" content="EfficientStream (arXiv 2612.17232) is a streaming video LLM for phones and smart glasses. On an iPhone 17 Pro it streams live video for an hour on 8% of the battery, with a 0.12 s time to first token.">
+<meta name="keywords" content="EfficientStream, streaming video LLM, streaming video understanding, on-device, mobile, iPhone, KV cache, proactive video assistant, arXiv 2612.17232">
+<link rel="canonical" href="https://ahmedheakl.github.io/EfficientStream/">
+<link rel="sitemap" type="application/xml" href="https://ahmedheakl.github.io/EfficientStream/sitemap.xml">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<!-- Google Scholar (Highwire Press tags) -->
+<meta name="citation_title" content="EfficientStream: Towards Real-Time Streaming Video Understanding on Mobile Devices">
+<meta name="citation_author" content="Heakl, Ahmed">
+<meta name="citation_author" content="Elsayed, Abdelrahman">
+<meta name="citation_author" content="Zayed, Rana">
+<meta name="citation_author" content="Shaker, Abdelrahman M.">
+<meta name="citation_author" content="Khan, Fahad Shahbaz">
+<meta name="citation_author" content="Khan, Salman">
+<meta name="citation_publication_date" content="2026/12/10">
+<meta name="citation_online_date" content="2026/12/10">
+<meta name="citation_arxiv_id" content="2612.17232">
+<meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.17232">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.17232">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="EfficientStream">
 <meta property="og:title" content="EfficientStream: Towards Real-Time Streaming Video Understanding on Mobile Devices">
-<meta property="og:description" content="A streaming video LLM that runs live on a phone: it caches its context, keeps the past on disk, and is trained to answer once per event.">
+<meta property="og:description" content="A streaming video LLM that runs live on a phone. It caches its context, keeps the past on disk, and is trained to answer once per event.">
 <meta property="og:image" content="https://ahmedheakl.github.io/EfficientStream/assets/img/og.jpg">
 <meta property="og:url" content="https://ahmedheakl.github.io/EfficientStream/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fbf9f3">
+<meta name="twitter:title" content="EfficientStream: Towards Real-Time Streaming Video Understanding on Mobile Devices">
+<meta name="twitter:description" content="A streaming video LLM that runs live on a phone. An hour of live video on 8% of an iPhone 17 Pro battery, with a 0.12 s time to first token.">
+<meta name="twitter:image" content="https://ahmedheakl.github.io/EfficientStream/assets/img/og.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "EfficientStream: Towards Real-Time Streaming Video Understanding on Mobile Devices",
+  "name": "EfficientStream",
+  "alternativeHeadline": "EfficientStream, a streaming video LLM that runs live on a phone",
+  "description": "A streaming video LLM that does not rebuild its context at every step, stores each chunk once, and is trained to answer once per event. On an iPhone 17 Pro, EfficientStream-0.8B streams live video for an hour on 8% of the battery, with a 0.12 s time to first token.",
+  "datePublished": "2026-12-10",
+  "url": "https://ahmedheakl.github.io/EfficientStream/",
+  "mainEntityOfPage": "https://ahmedheakl.github.io/EfficientStream/",
+  "image": "https://ahmedheakl.github.io/EfficientStream/assets/img/og.jpg",
+  "identifier": "arXiv:2612.17232",
+  "sameAs": [
+    "https://arxiv.org/abs/2612.17232",
+    "https://huggingface.co/papers/2612.17232",
+    "https://github.com/ahmedheakl/EfficientStream"
+  ],
+  "keywords": ["streaming video LLM", "streaming video understanding", "on-device", "mobile", "KV cache", "proactive response"],
+  "author": [
+    {"@type": "Person", "name": "Ahmed Heakl", "url": "https://ahmedheakl.github.io/"},
+    {"@type": "Person", "name": "Abdelrahman Elsayed", "url": "https://python-arch.github.io/"},
+    {"@type": "Person", "name": "Rana Zayed"},
+    {"@type": "Person", "name": "Abdelrahman M. Shaker", "url": "https://amshaker.github.io/"},
+    {"@type": "Person", "name": "Fahad Shahbaz Khan", "url": "https://sites.google.com/view/fahadkhans"},
+    {"@type": "Person", "name": "Salman Khan", "url": "https://salman-h-khan.github.io/"}
+  ]
+}
+</script>
+<meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/png" href="assets/img/logo-128.png">
 <link rel="apple-touch-icon" href="assets/img/logo-128.png">
