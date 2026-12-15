@@ -109,17 +109,7 @@ git clone https://github.com/ahmedheakl/EfficientStream && cd EfficientStream
 cp configs/paths.example.sh configs/paths.sh      # set the data, output and model folders
 ```
 
-Two Python environments: `requirements/4b.txt` for the 4B (transformers 4.57.6) and `requirements/small.txt` for the
-Qwen3.5 models (transformers 5.14.1; earlier versions restart the gated delta-net state at every prefill and break the
-streaming cache). `requirements/judges.txt` serves the ProactiveVQA judge with vLLM.
-
-Benchmark loaders and scorers come from three public code bases, used unchanged:
-the [OneStreamer](https://github.com/MCG-NJU/OneStreamer) evaluation toolkit (`Eval/`, set as `ONESTREAMER_EVAL`),
-[TwinPast](https://github.com/Yh1zzzzzzz/TwinPast_code) at `b20e5e5`, and [LiveProBench](https://github.com/v0yager33/LiveProBench) at `116f228`.
-
-**Data.** Put the benchmark videos under `ES_DATA`: `OVOBench/` (`chunked_videos/`, `src_videos/`),
-`StreamingBench/videos/Real-Time Visual Understanding/`, `StreamBench/videos/`, `TwinPast/`, `ODVBench/`, `OVOBench_timing/`
-and `LiveProBench/`. The question files in `data/` name their videos relative to `ES_DATA`.
+The 4B runs in an environment from `requirements/4b.txt`, and the 2B and 0.8B in one from `requirements/small.txt`.
 
 ## Evaluation
 
@@ -130,9 +120,7 @@ scripts/eval_odv_small.sh 2b 0 1            # 2B or 0.8B: ODV-Bench
 scripts/eval_proactive.sh 4b 0 1 2 3        # any size: OVO-Timing, OmniMMI-PA, ProactiveVQA, LiveProBench
 ```
 
-The arguments are GPU ids. `SMOKE=1` runs two questions per benchmark to check the setup, and a script that stops resumes
-where it left off. [eval/README.md](eval/README.md) walks through the setup, the data layout, where each script writes its
-scores and how each benchmark is scored.
+The arguments are GPU ids. The data layout, benchmark code and scoring are in [eval/README.md](eval/README.md).
 
 ```
 efficientstream/qwen35/      the 0.8B and 2B: streaming loop, KV cache of past seconds, retrieval
@@ -146,14 +134,13 @@ training/                    the training code (training/README.md)
 
 ## Training
 
-`training/` holds the training code: Stage 0 (streaming training from the Qwen base models), then Stage 1 and the
-timing-correction rounds, with the released runs' record lists in `data/train/`. Steps, data sources and settings are in [training/README.md](training/README.md).
-
 ```bash
 scripts/train_stream.sh 4b all   # Stage 0: the streaming 4B from Qwen3-VL-4B-Instruct (2b, 0.8b: from Qwen3.5)
 scripts/train_4b.sh all          # data, Stage 1, round 1, round 2
 scripts/train_small.sh 2b        # Stage 1 and round 1, after the data step
 ```
+
+The steps, data sources and settings are in [training/README.md](training/README.md).
 
 ## Acknowledgements
 
